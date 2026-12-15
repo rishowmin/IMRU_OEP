@@ -167,7 +167,7 @@
                                                     @if($question->question_type === 'structured_question')
                                                     <tr>
                                                         <th class="bg-primary-subtle text-center" width="5%">#</th>
-                                                        <th class="bg-primary-subtle text-center" width="15%">Evaluation Type</th>
+                                                        <th class="bg-primary-subtle text-center" width="15%">Evaluation</th>
                                                         <th class="bg-primary-subtle text-center" width="40%">Question Text</th>
                                                         <th class="bg-primary-subtle text-center" width="15%">Difficulty</th>
                                                         <th class="bg-primary-subtle text-center" width="15%">Bloom's Level</th>
@@ -176,7 +176,7 @@
                                                     @endif
                                                     @if($question->question_type === 'mcq_2')
                                                     <tr>
-                                                        <th class="bg-primary-subtle text-center" width="15%">Evaluation Type</th>
+                                                        <th class="bg-primary-subtle text-center" width="15%">Evaluation</th>
                                                         <th class="bg-primary-subtle text-center" width="30%">Option A</th>
                                                         <th class="bg-primary-subtle text-center" width="30%">Option B</th>
                                                         <th class="bg-primary-subtle text-center" width="25%">Correct Option</th>
@@ -184,7 +184,7 @@
                                                     @endif
                                                     @if($question->question_type === 'mcq_4')
                                                     <tr>
-                                                        <th class="bg-primary-subtle text-center" width="15%">Evaluation Type</th>
+                                                        <th class="bg-primary-subtle text-center" width="15%">Evaluation</th>
                                                         <th class="bg-primary-subtle text-center" width="15%">Option A</th>
                                                         <th class="bg-primary-subtle text-center" width="15%">Option B</th>
                                                         <th class="bg-primary-subtle text-center" width="15%">Option C</th>
@@ -194,7 +194,7 @@
                                                     @endif
                                                     @if($question->question_type === 'short_question' || $question->question_type === 'long_question')
                                                     <tr>
-                                                        <th class="bg-primary-subtle text-center" width="15%">Evaluation Type</th>
+                                                        <th class="bg-primary-subtle text-center" width="15%">Evaluation</th>
                                                         <th class="bg-primary-subtle text-center" width="85%">Correct Option</th>
                                                     </tr>
                                                     @endif

@@ -17,8 +17,9 @@ return new class extends Migration
             $table->id();
             $table->string('topic')->default('General');
             $table->string('question_type');
-            $table->string('difficulty_level')->default('medium')->comment('easy, medium, hard');
-            $table->string('bloom_level')->nullable()->comment('Remember, Understand, Apply, Analyze, Evaluate, Create');
+            $table->string('evaluation_type')->default('automatic')->comment('Automatic, Subjective');
+            $table->string('difficulty_level')->default('medium')->comment('Easy, Medium, Hard');
+            $table->string('bloom_level')->default('understand')->comment('Remember, Understand, Apply, Analyze, Evaluate, Create');
             $table->unsignedDecimal('marks', 5, 2)->default(1.00);
             $table->text('question_text');
             $table->string('option_a')->nullable();
@@ -27,6 +28,7 @@ return new class extends Migration
             $table->string('option_d')->nullable();
             $table->longText('correct_answer')->nullable();
             $table->string('question_figure')->nullable();
+            $table->unsignedInteger('question_order')->default(0);
 
             $table->string('source', 20)->default('manual')->comment('manual | ai');
             $table->boolean('is_active')->default(true)->comment('0=Deactive, 1=Active');

@@ -17,11 +17,11 @@ return new class extends Migration
             $table->id();
             $table->foreignId('exam_id')->constrained('aca_exams')->cascadeOnDelete();
             $table->string('question_type');
-            $table->text('question_text');
-            $table->string('difficulty_level')->default('medium')->comment('easy, medium, hard');
-            $table->string('bloom_level')->nullable()->comment('Remember, Understand, Apply, Analyze, Evaluate, Create');
+            $table->string('evaluation_type')->default('automatic')->comment('Automatic, Subjective');
+            $table->string('difficulty_level')->default('medium')->comment('Easy, Medium, Hard');
+            $table->string('bloom_level')->default('understand')->comment('Remember, Understand, Apply, Analyze, Evaluate, Create');
             $table->unsignedDecimal('marks', 5, 2)->default(1.00);
-            $table->string('evaluation_type')->default('automatic')->comment('automatic=objective, manual=subjective');
+            $table->text('question_text');
             $table->string('option_a')->nullable();
             $table->string('option_b')->nullable();
             $table->string('option_c')->nullable();

@@ -300,10 +300,10 @@
 
         $(document).on('click', '.marks-step', function() {
             const $i = $(this).closest('.input-group').find('input[type="number"]');
-            const v = parseInt($i.val(), 10) || 0;
-            const delta = parseInt($(this).data('delta'), 10);
+            const v = parseFloat($i.val()) || 0;
+            const delta = parseFloat($(this).data('delta'));
             if (!v && delta < 0) return;
-            $i.val(Math.max(1, v + delta)).trigger('input');
+            $i.val(Math.max(0.5, v + delta).toFixed(1)).trigger('input');
         });
 
         /* ───────── Parts ───────── */
@@ -450,6 +450,14 @@
             const structured = type === 'structured_question';
 
             showPanel(panelFor(type));
+
+            if (isMcq(type)) {
+                $('#eval-automatic').prop('checked', true);
+            } else if (type === 'short_question' || type === 'long_question') {
+                $('#eval-manual').prop('checked', true);
+            } else if (structured) {
+                $('#eval-manual').prop('checked', true);
+            }
 
             // Header badge shows the chosen type
             const $choice = $('label[for="type-' + type + '"]');

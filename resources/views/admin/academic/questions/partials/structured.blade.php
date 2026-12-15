@@ -89,9 +89,9 @@
                                     </label>
 
                                     <div class="input-group input-group-sm marks-stepper">
-                                        <button type="button" class="btn btn-outline-secondary marks-step" data-delta="-1" aria-label="Decrease marks"><i class="bi bi-dash"></i></button>
-                                        <input type="number" min="1" step="1" class="form-control part-marks @error($errKey . '.marks') is-invalid @enderror" id="p{{ $idx }}-marks" name="{{ $name }}[marks]" value="{{ $p['marks'] !== null && $p['marks'] !== '' ? (float) $p['marks'] : '' }}">
-                                        <button type="button" class="btn btn-outline-secondary marks-step" data-delta="1" aria-label="Increase marks"><i class="bi bi-plus"></i></button>
+                                        <button type="button" class="btn btn-outline-secondary marks-step" data-delta="-0.5" aria-label="Decrease marks"><i class="bi bi-dash"></i></button>
+                                        <input type="number" min="0.5" step="0.5" class="form-control part-marks @error($errKey . '.marks') is-invalid @enderror" id="p{{ $idx }}-marks" name="{{ $name }}[marks]" value="{{ $p['marks'] !== null && $p['marks'] !== '' ? (float) $p['marks'] : '' }}">
+                                        <button type="button" class="btn btn-outline-secondary marks-step" data-delta="0.5" aria-label="Increase marks"><i class="bi bi-plus"></i></button>
                                     </div>
                                     @error($errKey . '.marks')
                                     <div class="invalid-feedback d-block"><i class="bi bi-exclamation-circle"></i> {{ $message }}</div>

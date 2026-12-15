@@ -2,11 +2,15 @@
 
 namespace Tests\Unit;
 
+use App\Http\Controllers\Admin\Academic\AcaQuestionLibraryController;
 use App\Http\Controllers\Admin\Academic\AcaQuestionController;
 use App\Http\Requests\Academic\QuestionFormRequest;
 use App\Http\Requests\Academic\QuestionLibraryFormRequest;
+use App\Models\Academic\AcaQuestionLibrary;
+use App\Models\Academic\AcaStructuredQuestion;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Tests\TestCase;
 
@@ -118,6 +122,120 @@ class QuestionBloomLevelValidationTest extends TestCase
         $data = $method->invoke(new AcaQuestionController(), $request);
 
         $this->assertSame('', $data['question_text']);
+    }
+
+    public function test_structured_question_library_requires_valid_parts(): void
+    {
+        $request = new QuestionLibraryFormRequest();
+        $request->replace(['question_type' => 'structured_question']);
+        $rules = Arr::only($request->rules(), [
+            'question_text',
+            'difficulty_level',
+            'bloom_level',
+            'marks',
+            'parts',
+            'parts.*.question_text',
+            'parts.*.difficulty_level',
+            'parts.*.bloom_level',
+            'parts.*.marks',
+        ]);
+
+        $this->assertTrue(Validator::make([], $rules)->fails());
+        $this->assertFalse(Validator::make([
+            'parts' => [
+                [
+                    'question_text' => 'Explain the result.',
+                    'difficulty_level' => 'medium',
+                    'bloom_level' => 'analyze',
+                    'marks' => 3,
+                ],
+            ],
+        ], $rules)->fails());
+    }
+
+    public function test_structured_question_library_uses_empty_parent_instruction(): void
+    {
+        $request = new QuestionLibraryFormRequest();
+        $request->replace([
+            'topic' => 'General',
+            'question_type' => 'structured_question',
+            'question_text' => null,
+            'parts' => [
+                [
+                    'question_text' => 'Explain the result.',
+                    'difficulty_level' => 'medium',
+                    'bloom_level' => 'analyze',
+                    'marks' => 3,
+                ],
+            ],
+        ]);
+
+        $method = new \ReflectionMethod(AcaQuestionLibraryController::class, 'questionData');
+        $method->setAccessible(true);
+        $data = $method->invoke(new AcaQuestionLibraryController(), $request);
+
+        $this->assertSame('', $data['question_text']);
+    }
+
+    public function test_structured_question_library_part_explicitly_clears_question_id(): void
+    {
+        $request = new QuestionLibraryFormRequest();
+        $request->replace([
+            'topic' => 'General',
+            'question_type' => 'structured_question',
+            'parts' => [
+                [
+                    'question_text' => 'Explain the result.',
+                    'difficulty_level' => 'medium',
+                    'bloom_level' => 'analyze',
+                    'marks' => 3,
+                ],
+            ],
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $questionLib = AcaQuestionLibrary::create([
+                'topic' => 'General',
+                'question_type' => 'structured_question',
+                'difficulty_level' => 'medium',
+                'bloom_level' => 'analyze',
+                'marks' => 3,
+                'question_text' => '',
+                'evaluation_type' => 'manual',
+                'question_order' => 0,
+                'is_active' => true,
+            ]);
+
+            $method = new \ReflectionMethod(AcaQuestionLibraryController::class, 'syncStructuredParts');
+            $method->setAccessible(true);
+            $method->invoke(new AcaQuestionLibraryController(), $request, $questionLib);
+
+            $part = AcaStructuredQuestion::where('question_library_id', $questionLib->id)->first();
+            $this->assertNotNull($part);
+            $this->assertNull($part->question_id);
+        } finally {
+            DB::rollBack();
+        }
+    }
+
+    public function test_question_marks_accept_half_values(): void
+    {
+        $questionRules = $this->questionRequestForRoute('admin.academic.questions.store')->rules();
+        $libraryRules = (new QuestionLibraryFormRequest())->rules();
+
+        $this->assertFalse(Validator::make(['marks' => 0.5], [
+            'marks' => $questionRules['marks'],
+        ])->fails());
+        $this->assertFalse(Validator::make(['marks' => 1.4], [
+            'marks' => $questionRules['marks'],
+        ])->fails());
+        $this->assertFalse(Validator::make(['marks' => 0.5], [
+            'marks' => $libraryRules['marks'],
+        ])->fails());
+        $this->assertFalse(Validator::make(['marks' => 1.4], [
+            'marks' => $libraryRules['marks'],
+        ])->fails());
     }
 
     private function questionRequestForRoute(string $routeName): QuestionFormRequest

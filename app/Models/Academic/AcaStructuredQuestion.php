@@ -14,6 +14,7 @@ class AcaStructuredQuestion extends Model
 
     protected $fillable = [
         'question_id',
+        'question_library_id',
         'question_text',
         'difficulty_level',
         'bloom_level',
@@ -37,5 +38,10 @@ class AcaStructuredQuestion extends Model
     public function question()
     {
         return $this->belongsTo(AcaQuestion::class, 'question_id');
+    }
+
+    public function questionLibrary()
+    {
+        return $this->belongsTo(AcaQuestionLibrary::class, 'question_library_id');
     }
 }

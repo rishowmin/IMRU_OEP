@@ -28,6 +28,8 @@ class AcaQuestionLibrary extends Model
         'option_d',
         'correct_answer',
         'question_figure',
+        'evaluation_type',
+        'question_order',
         'source',
         'is_active',
         'aca_created_by',
@@ -64,6 +66,13 @@ class AcaQuestionLibrary extends Model
     public function updatedBy()
     {
         return $this->belongsTo(Admin::class, 'updated_by');
+    }
+
+    public function parts()
+    {
+        return $this->hasMany(AcaStructuredQuestion::class, 'question_library_id')
+            ->orderBy('part_order')
+            ->orderBy('id');
     }
 
     /**

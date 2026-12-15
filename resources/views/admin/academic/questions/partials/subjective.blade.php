@@ -8,9 +8,9 @@
         </label>
 
         <div class="input-group input-group-sm marks-stepper">
-            <button type="button" class="btn btn-outline-secondary marks-step" data-delta="-1" aria-label="Decrease marks"><i class="bi bi-dash"></i></button>
-            <input type="number" min="1" step="1" class="form-control @error('marks') is-invalid @enderror" id="marks" name="marks" value="{{ $currentMarks !== null && $currentMarks !== '' ? (float) $currentMarks : '' }}" placeholder="0">
-            <button type="button" class="btn btn-outline-secondary marks-step" data-delta="1" aria-label="Increase marks"><i class="bi bi-plus"></i></button>
+            <button type="button" class="btn btn-outline-secondary marks-step" data-delta="-0.5" aria-label="Decrease marks"><i class="bi bi-dash"></i></button>
+            <input type="number" min="0.5" step="0.5" class="form-control @error('marks') is-invalid @enderror" id="marks" name="marks" value="{{ $currentMarks !== null && $currentMarks !== '' ? (float) $currentMarks : '' }}" placeholder="0">
+            <button type="button" class="btn btn-outline-secondary marks-step" data-delta="0.5" aria-label="Increase marks"><i class="bi bi-plus"></i></button>
         </div>
         @error('marks')
         <div class="invalid-feedback d-block"><i class="bi bi-exclamation-circle"></i> {{ $message }}</div>

@@ -23,21 +23,38 @@ class QuestionLibraryFormRequest extends FormRequest
      */
     public function rules()
     {
+        $isStructured = $this->input('question_type') === 'structured_question';
+
         return [
             'topic' => 'required|string',
             'question_type' => 'required|string',
-            'difficulty_level' => 'required|string',
-            'bloom_level' => 'required|in:remember,understand,apply,analyze,evaluate,create',
-            'marks' => 'required|numeric|min:1|max:100',
-            'question_text' => 'required|string',
+            'difficulty_level' => $isStructured ? 'nullable|string' : 'required|string',
+            'bloom_level' => $isStructured ? 'nullable|string' : 'required|in:remember,understand,apply,analyze,evaluate,create',
+            'marks' => $isStructured ? 'nullable|numeric|min:0.5|max:100' : 'required|numeric|min:0.5|max:100',
+            'question_text' => $isStructured ? 'nullable|string' : 'required|string',
+            'evaluation_type' => 'required|string',
+            'question_order' => 'nullable|integer|min:0',
             'option_a' => 'nullable|string',
             'option_b' => 'nullable|string',
             'option_c' => 'nullable|string',
             'option_d' => 'nullable|string',
             'correct_answer' => 'nullable|string',
             'question_figure' => 'nullable|image|max:2048',
+            'remove_figure' => 'nullable|boolean',
             'source' => 'string|in:manual,ai',
             'is_active'   => 'nullable|boolean',
+            'parts' => $isStructured ? 'required|array|min:1|max:10' : 'nullable|array',
+            'parts.*.id' => 'nullable|integer',
+            'parts.*.question_text' => $isStructured ? 'required|string' : 'nullable|string',
+            'parts.*.difficulty_level' => $isStructured ? 'required|in:easy,medium,hard' : 'nullable|in:easy,medium,hard',
+            'parts.*.bloom_level' => $isStructured ? 'required|in:remember,understand,apply,analyze,evaluate,create' : 'nullable|in:remember,understand,apply,analyze,evaluate,create',
+            'parts.*.marks' => $isStructured ? 'required|numeric|min:0.5|max:100' : 'nullable|numeric|min:0.5|max:100',
+            'parts.*.correct_answer' => 'nullable|string',
+            'parts.*.question_figure' => 'nullable|image|max:2048',
+            'parts.*.existing_figure' => 'nullable|string',
+            'parts.*.remove_figure' => 'nullable|boolean',
+            'deleted_parts' => 'nullable|array',
+            'deleted_parts.*' => 'integer',
         ];
     }
 
@@ -56,7 +73,7 @@ class QuestionLibraryFormRequest extends FormRequest
             'bloom_level.in' => "Select a valid Bloom's Taxonomy level.",
             'marks.required' => 'The marks are required.',
             'marks.numeric' => 'The marks must be a number.',
-            'marks.min' => 'The marks must be at least 1.',
+            'marks.min' => 'The marks must be at least 0.5.',
             'marks.max' => 'The marks may not be greater than 100.',
             'option_a.string' => 'Option A must be a string.',
             'option_b.string' => 'Option B must be a string.',
@@ -66,6 +83,20 @@ class QuestionLibraryFormRequest extends FormRequest
             'question_figure.image' => 'Question figure must be an image file.',
             'question_figure.max' => 'Question figure may not be greater than 2MB.',
             'is_active.boolean' => 'The active status must be true or false.',
+            'parts.required' => 'Add at least one part.',
+            'parts.min' => 'Add at least one part.',
+            'parts.max' => 'A structured question may contain up to 10 parts.',
+            'parts.*.question_text.required' => 'The part question text is required.',
+            'parts.*.difficulty_level.required' => 'The part difficulty level is required.',
+            'parts.*.difficulty_level.in' => 'Select a valid part difficulty level.',
+            'parts.*.bloom_level.required' => "The part Bloom's Taxonomy level is required.",
+            'parts.*.bloom_level.in' => "Select a valid part Bloom's Taxonomy level.",
+            'parts.*.marks.required' => 'The part marks are required.',
+            'parts.*.marks.numeric' => 'The part marks must be a number.',
+            'parts.*.marks.min' => 'The part marks must be at least 0.5.',
+            'parts.*.marks.max' => 'The part marks may not be greater than 100.',
+            'parts.*.question_figure.image' => 'The part figure must be an image file.',
+            'parts.*.question_figure.max' => 'The part figure may not be greater than 2MB.',
         ];
     }
 
@@ -73,6 +104,10 @@ class QuestionLibraryFormRequest extends FormRequest
     {
         $this->merge([
             'is_active' => $this->boolean('is_active'),
+            'question_order' => $this->input('question_order') !== '' ? $this->input('question_order') : null,
+            'evaluation_type' => $this->input('question_type') === 'structured_question'
+                ? 'manual'
+                : $this->input('evaluation_type'),
         ]);
     }
 }

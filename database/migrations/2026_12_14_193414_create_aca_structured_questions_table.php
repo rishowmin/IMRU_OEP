@@ -15,11 +15,12 @@ return new class extends Migration
     {
         Schema::create('aca_structured_questions', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('question_id')->constrained('aca_questions')->cascadeOnDelete();
-            $table->text('question_text');
-            $table->string('difficulty_level')->default('medium')->comment('easy, medium, hard');
-            $table->string('bloom_level')->nullable()->comment('Remember, Understand, Apply, Analyze, Evaluate, Create');
+            $table->foreignId('question_id')->nullable()->constrained('aca_questions')->cascadeOnDelete();
+            $table->foreignId('question_library_id')->nullable()->constrained('aca_question_libraries')->cascadeOnDelete();
+            $table->string('difficulty_level')->default('medium')->comment('Easy, Medium, Hard');
+            $table->string('bloom_level')->default('understand')->comment('Remember, Understand, Apply, Analyze, Evaluate, Create');
             $table->unsignedDecimal('marks', 5, 2)->default(1.00);
+            $table->text('question_text');
             $table->longText('correct_answer')->nullable();
             $table->string('question_figure')->nullable();
             $table->unsignedInteger('part_order')->default(0);
