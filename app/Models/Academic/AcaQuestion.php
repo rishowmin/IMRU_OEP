@@ -77,4 +77,11 @@ class AcaQuestion extends Model
     {
         return $this->hasMany(AcaExamAnswer::class, 'exam_id');
     }
+
+    public function parts()
+    {
+        return $this->hasMany(AcaStructuredQuestion::class, 'question_id')
+            ->orderBy('part_order')
+            ->orderBy('id');
+    }
 }
