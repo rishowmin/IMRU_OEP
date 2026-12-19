@@ -4,10 +4,15 @@ namespace Tests\Unit;
 
 use App\Http\Controllers\Admin\Academic\AcaQuestionLibraryController;
 use App\Http\Controllers\Admin\Academic\AcaQuestionController;
+use App\Http\Controllers\Admin\Academic\AcaExamController;
 use App\Http\Requests\Academic\QuestionFormRequest;
 use App\Http\Requests\Academic\QuestionLibraryFormRequest;
+use App\Models\Academic\AcaCourse;
+use App\Models\Academic\AcaExam;
+use App\Models\Academic\AcaQuestion;
 use App\Models\Academic\AcaQuestionLibrary;
 use App\Models\Academic\AcaStructuredQuestion;
+use App\Support\StructuredQuestionSummary;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -236,6 +241,206 @@ class QuestionBloomLevelValidationTest extends TestCase
         $this->assertFalse(Validator::make(['marks' => 1.4], [
             'marks' => $libraryRules['marks'],
         ])->fails());
+    }
+
+    public function test_exam_structured_questions_save_parts_and_soft_delete_removed_parts(): void
+    {
+        $request = $this->questionRequestForRoute('admin.academic.exams.questionPaper.store');
+        $request->replace([
+            'question_type' => 'structured_question',
+            'question_text' => null,
+            'question_order' => 2,
+            'is_active' => true,
+            'parts' => [
+                [
+                    'question_text' => 'Part one',
+                    'difficulty_level' => 'medium',
+                    'bloom_level' => 'analyze',
+                    'marks' => 1.5,
+                ],
+                [
+                    'question_text' => 'Part two',
+                    'difficulty_level' => 'hard',
+                    'bloom_level' => 'create',
+                    'marks' => 2,
+                ],
+            ],
+        ]);
+
+        $dataMethod = new \ReflectionMethod(AcaExamController::class, 'examQuestionData');
+        $dataMethod->setAccessible(true);
+        $questionData = $dataMethod->invoke(new AcaExamController(), $request);
+
+        $this->assertSame('', $questionData['question_text']);
+        $this->assertSame(3.5, $questionData['marks']);
+        $this->assertSame('hard', $questionData['difficulty_level']);
+        $this->assertSame('create', $questionData['bloom_level']);
+        $this->assertSame('manual', $questionData['evaluation_type']);
+
+        DB::beginTransaction();
+        try {
+            $course = AcaCourse::create(['course_title' => 'Structured exam test']);
+            $exam = AcaExam::create(['course_id' => $course->id, 'exam_title' => 'Structured exam test']);
+            $question = $exam->questions()->create(array_merge($questionData, [
+                'question_figure' => null,
+                'created_by' => null,
+            ]));
+
+            $syncMethod = new \ReflectionMethod(AcaExamController::class, 'syncExamStructuredParts');
+            $syncMethod->setAccessible(true);
+            $syncMethod->invoke(new AcaExamController(), $request, $question);
+
+            $parts = $question->parts()->orderBy('part_order')->get();
+            $this->assertCount(2, $parts);
+            $this->assertSame('Part one', $parts[0]->question_text);
+            $this->assertSame('Part two', $parts[1]->question_text);
+
+            $request->replace([
+                'deleted_parts' => [$parts[0]->id],
+                'parts' => [
+                    [
+                        'id' => $parts[1]->id,
+                        'question_text' => 'Updated part two',
+                        'difficulty_level' => 'hard',
+                        'bloom_level' => 'create',
+                        'marks' => 2,
+                    ],
+                ],
+            ]);
+            $syncMethod->invoke(new AcaExamController(), $request, $question);
+
+            $this->assertTrue(AcaStructuredQuestion::withTrashed()->findOrFail($parts[0]->id)->trashed());
+            $this->assertSame('Updated part two', $question->parts()->firstOrFail()->question_text);
+        } finally {
+            DB::rollBack();
+        }
+    }
+
+    public function test_exam_question_update_persists_structured_question_data(): void
+    {
+        DB::beginTransaction();
+        try {
+            $course = AcaCourse::create(['course_title' => 'Structured update test']);
+            $exam = AcaExam::create(['course_id' => $course->id, 'exam_title' => 'Structured update test']);
+            $question = $exam->questions()->create([
+                'question_type' => 'short_question',
+                'question_text' => 'Before update',
+                'difficulty_level' => 'easy',
+                'bloom_level' => 'remember',
+                'marks' => 1,
+                'evaluation_type' => 'manual',
+                'is_active' => true,
+            ]);
+
+            $request = $this->questionRequestForRoute('admin.academic.exams.questionPaper.update');
+            $request->replace([
+                'exam_id' => $exam->id,
+                'question_type' => 'structured_question',
+                'question_text' => 'Updated shared instruction',
+                'question_order' => 3,
+                'evaluation_type' => 'manual',
+                'is_active' => true,
+                'parts' => [
+                    [
+                        'question_text' => 'Updated part',
+                        'difficulty_level' => 'hard',
+                        'bloom_level' => 'analyze',
+                        'marks' => 1.5,
+                    ],
+                ],
+            ]);
+
+            (new AcaExamController())->updateQuestion($request, $exam, $question);
+
+            $question->refresh();
+            $this->assertSame('structured_question', $question->question_type);
+            $this->assertSame('Updated shared instruction', $question->question_text);
+            $this->assertSame('1.50', $question->marks);
+            $this->assertSame('manual', $question->evaluation_type);
+            $this->assertSame('Updated part', $question->parts()->firstOrFail()->question_text);
+            $this->assertSame(1.5, (float) $exam->fresh()->total_marks);
+        } finally {
+            DB::rollBack();
+        }
+    }
+
+    public function test_structured_parent_summary_uses_highest_levels_and_total_marks(): void
+    {
+        $summary = StructuredQuestionSummary::fromParts([
+            [
+                'difficulty_level' => 'easy',
+                'bloom_level' => 'remember',
+                'marks' => 0.5,
+            ],
+            [
+                'difficulty_level' => 'medium',
+                'bloom_level' => 'evaluate',
+                'marks' => 1.4,
+            ],
+            [
+                'difficulty_level' => 'hard',
+                'bloom_level' => 'understand',
+                'marks' => 2,
+            ],
+        ]);
+
+        $this->assertSame('hard', $summary['difficulty_level']);
+        $this->assertSame('evaluate', $summary['bloom_level']);
+        $this->assertSame(3.9, $summary['marks']);
+    }
+
+    public function test_admin_question_and_library_preserve_filled_or_empty_structured_instruction(): void
+    {
+        foreach (['filled' => 'Shared instruction', 'empty' => null] as $instruction) {
+            $request = $this->questionRequestForRoute('admin.academic.questions.store');
+            $request->replace([
+                'question_type' => 'structured_question',
+                'exam_id' => 1,
+                'question_text' => $instruction,
+                'parts' => [
+                    [
+                        'question_text' => 'Part',
+                        'difficulty_level' => 'hard',
+                        'bloom_level' => 'create',
+                        'marks' => 2.5,
+                    ],
+                ],
+            ]);
+            $request->route()->bind($request);
+
+            $method = new \ReflectionMethod(AcaQuestionController::class, 'questionData');
+            $method->setAccessible(true);
+            $questionData = $method->invoke(new AcaQuestionController(), $request);
+
+            $this->assertSame($instruction ?? '', $questionData['question_text']);
+            $this->assertSame('hard', $questionData['difficulty_level']);
+            $this->assertSame('create', $questionData['bloom_level']);
+            $this->assertSame(2.5, $questionData['marks']);
+
+            $libraryRequest = new QuestionLibraryFormRequest();
+            $libraryRequest->replace([
+                'topic' => 'General',
+                'question_type' => 'structured_question',
+                'question_text' => $instruction,
+                'parts' => [
+                    [
+                        'question_text' => 'Part',
+                        'difficulty_level' => 'hard',
+                        'bloom_level' => 'create',
+                        'marks' => 2.5,
+                    ],
+                ],
+            ]);
+
+            $libraryMethod = new \ReflectionMethod(AcaQuestionLibraryController::class, 'questionData');
+            $libraryMethod->setAccessible(true);
+            $libraryData = $libraryMethod->invoke(new AcaQuestionLibraryController(), $libraryRequest);
+
+            $this->assertSame($instruction ?? '', $libraryData['question_text']);
+            $this->assertSame('hard', $libraryData['difficulty_level']);
+            $this->assertSame('create', $libraryData['bloom_level']);
+            $this->assertSame(2.5, $libraryData['marks']);
+        }
     }
 
     private function questionRequestForRoute(string $routeName): QuestionFormRequest

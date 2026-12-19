@@ -306,7 +306,7 @@
                                         <div class="row g-2">
                                             <div class="col-6">
                                                 <div class="bg-remember-light border border-remember rounded p-2">
-                                                    <label for="bloom-remember" class="d-flex align-items-center justify-content-between form-label fw-semibold small mb-1 color-remember">
+                                                    <label for="bloom-remember" class="d-flex align-items-center justify-content-between form-label fw-semibold small mb-1 text-remember">
                                                         <span class="small">Remember</span>
                                                         <span class="badge rounded-pill bg-remember small" id="bloom-count-remember">6 Q.</span>
                                                     </label>
@@ -318,7 +318,7 @@
                                             </div>
                                             <div class="col-6">
                                                 <div class="bg-understand-light border border-understand rounded p-2">
-                                                    <label for="bloom-understand" class="d-flex align-items-center justify-content-between form-label fw-semibold small mb-1 color-understand">
+                                                    <label for="bloom-understand" class="d-flex align-items-center justify-content-between form-label fw-semibold small mb-1 text-understand">
                                                         <span class="small">Understand</span>
                                                         <span class="badge rounded-pill bg-understand small" id="bloom-count-understand">6 Q.</span>
                                                     </label>
@@ -330,7 +330,7 @@
                                             </div>
                                             <div class="col-6">
                                                 <div class="bg-apply-light border border-apply rounded p-2">
-                                                    <label for="bloom-apply" class="d-flex align-items-center justify-content-between form-label fw-semibold small mb-1 color-apply">
+                                                    <label for="bloom-apply" class="d-flex align-items-center justify-content-between form-label fw-semibold small mb-1 text-apply">
                                                         <span class="small">Apply</span>
                                                         <span class="badge rounded-pill bg-apply small" id="bloom-count-apply">6 Q.</span>
                                                     </label>
@@ -342,7 +342,7 @@
                                             </div>
                                             <div class="col-6">
                                                 <div class="bg-analyze-light border border-analyze rounded p-2">
-                                                    <label for="bloom-analyze" class="d-flex align-items-center justify-content-between form-label fw-semibold small mb-1 color-analyze">
+                                                    <label for="bloom-analyze" class="d-flex align-items-center justify-content-between form-label fw-semibold small mb-1 text-analyze">
                                                         <span class="small">Analyze</span>
                                                         <span class="badge rounded-pill bg-analyze small" id="bloom-count-analyze">6 Q.</span>
                                                     </label>
@@ -354,7 +354,7 @@
                                             </div>
                                             <div class="col-6">
                                                 <div class="bg-evaluate-light border border-evaluate rounded p-2">
-                                                    <label for="bloom-evaluate" class="d-flex align-items-center justify-content-between form-label fw-semibold small mb-1 color-evaluate">
+                                                    <label for="bloom-evaluate" class="d-flex align-items-center justify-content-between form-label fw-semibold small mb-1 text-evaluate">
                                                         <span class="small">Evaluate</span>
                                                         <span class="badge rounded-pill bg-evaluate small" id="bloom-count-evaluate">3 Q.</span>
                                                     </label>
@@ -366,7 +366,7 @@
                                             </div>
                                             <div class="col-6">
                                                 <div class="bg-create-light border border-create rounded p-2">
-                                                    <label for="bloom-create" class="d-flex align-items-center justify-content-between form-label fw-semibold small mb-1 color-create">
+                                                    <label for="bloom-create" class="d-flex align-items-center justify-content-between form-label fw-semibold small mb-1 text-create">
                                                         <span class="small">Create</span>
                                                         <span class="badge rounded-pill bg-create small" id="bloom-count-create">3 Q.</span>
                                                     </label>

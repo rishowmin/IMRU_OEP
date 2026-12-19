@@ -51,375 +51,68 @@
 
 <section class="section">
 
-    <div class="row g-2 mb-3">
-        {{-- Exam Title & Details --}}
+    <div class="row g-3 mb-3">
+
         <div class="col-md-4">
-            <div class="card mb-0 h-100">
-                <div class="card-body">
-                    <h4 class="text-theme fw-bold mb-0">{{ $examSet->topic }}</h4>
-                    <h6 class="text-theme fw-bold mb-0">{{ $examSet->title }}</h6>
-                    <span class="text-muted small"><small>Created {{ $examSet->created_at->diffForHumans() }}</small></span>
 
-                    <ul class="list-unstyled mb-0 small text-muted mt-4">
-                        <li class="my-2 d-flex align-items-center justify-content-between gap-1">
-                            <strong><i class="bi bi-stopwatch me-1"></i>Duration</strong>
-                            <span>{{ $examSet->duration_minutes }} minutes</span>
-                        </li>
-                        <li class="my-2 d-flex align-items-center justify-content-between gap-1">
-                            <strong><i class="bi bi-trophy me-1"></i>Total Marks</strong>
-                            <span>{{ $examSet->total_marks }}</span>
-                        </li>
-                        <li class="my-2 d-flex align-items-center justify-content-between gap-1">
-                            <strong><i class="bi bi-check-circle me-1"></i>Status</strong>
-                            @if ($examSet->status === 'draft')
-                                <span class="badge bg-warning text-dark">Draft</span>
-                            @elseif ($examSet->status === 'active')
-                                <span class="badge bg-success">Active</span>
-                            @elseif ($examSet->status === 'archived')
-                                <span class="badge bg-secondary">Archived</span>
-                            @endif
-                        </li>
-                        <li class="my-2 d-flex align-items-center justify-content-between gap-1">
-                            <strong><i class="bi bi-book me-1"></i>Syllabus</strong>
-                            @php
-                            $syllabusFileNames = collect($examSet->syllabus_files ?? [])
-                                ->map(fn ($file) => is_array($file) ? ($file['name'] ?? '') : $file)
-                                ->filter(fn ($fileName) => is_string($fileName) && $fileName !== '')
-                                ->values();
-                            @endphp
-                            @if($syllabusFileNames->isNotEmpty())
-                            <span title="{{ $syllabusFileNames->implode(', ') }}">{{ $syllabusFileNames->count() }} Files</span>
-                            @else
-                            <span>No Files</span>
-                            @endif
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-
-        {{-- Stats --}}
-        <div class="col-md-8">
-            <div class="row g-2">
-                {{-- Question Type --}}
-                <div class="col-6 col-md-6">
-                    <div class="card text-center mb-0">
-                        <div class="card-body px-1 py-3">
-                            <div class="fs-2 fw-bold text-theme">{{ $examSet->total_questions }}</div>
-                            <div class="text-muted small fw-semibold">Questions</div>
+            {{-- Exam details --}}
+            <div class="card border shadow-sm mb-3 overflow-hidden">
+                <div class="card-body bg-theme-gradient">
+                    <div class="d-flex align-items-baseline justify-between">
+                        <div>
+                            <h5 class="text-light fw-bold mb-0">{{ $examSet->topic }}</h5>
+                            <span class="badge bg-theme font-monospace">{{ $examSet->title }}</span>
                         </div>
                     </div>
-                </div>
 
-                <div class="col-6 col-md-6">
-                    <div class="card text-center mb-0">
-                        <div class="card-body px-1 py-3">
-                            @if ($examSet->question_type === 'objective')
-                            <span class="fs-2 fw-bold text-info">{{ $examSet->qt1_count }} </span>
-                            <span class="fs-2 fw-bold text-muted">& </span>
-                            <span class="fs-2 fw-bold text-primary">{{ $examSet->qt2_count }}</span>
-                            <div class="text-muted small fw-semibold">MCQ (4 & 2) Questions</div>
-                            @elseif ($examSet->question_type === 'subjective')
-                            <span class="fs-2 fw-bold text-info">{{ $examSet->qt1_count }} </span>
-                            <span class="fs-2 fw-bold text-muted">& </span>
-                            <span class="fs-2 fw-bold text-primary">{{ $examSet->qt2_count }}</span>
-                            <div class="text-muted small fw-semibold">Short & Long Questions</div>
-                            @elseif ($examSet->question_type === 'mcq_4')
-                            <span class="fs-2 fw-bold text-info">{{ $examSet->qt1_count }}</span>
-                            <div class="text-muted small fw-semibold">MCQ (4) Questions</div>
-                            @elseif ($examSet->question_type === 'mcq_2')
-                            <span class="fs-2 fw-bold text-info">{{ $examSet->qt1_count }}</span>
-                            <div class="text-muted small fw-semibold">MCQ (2) Questions</div>
-                            @elseif ($examSet->question_type === 'short_question')
-                            <span class="fs-2 fw-bold text-info">{{ $examSet->qt1_count }}</span>
-                            <div class="text-muted small fw-semibold">Short Questions</div>
-                            @elseif ($examSet->question_type === 'long_question')
-                            <span class="fs-2 fw-bold text-info">{{ $examSet->qt1_count }}</span>
-                            <div class="text-muted small fw-semibold">Long Questions</div>
-                            @else
-                            <span class="fs-2 fw-bold text-info">{{ $examSet->qt1_count }} </span>
-                            <span class="fs-2 fw-bold text-muted">& </span>
-                            <span class="fs-2 fw-bold text-primary">{{ $examSet->qt2_count }}</span>
-                            <div class="text-muted small fw-semibold">Obj. & Sub. Questions</div>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Difficulty --}}
-                <div class="col-4 col-md-4">
-                    <div class="card text-center mb-0">
-                        <div class="card-body px-1 py-3">
-                            <div class="fs-2 fw-bold text-success">{{ $examSet->easy_count }}</div>
-                            <div class="text-muted small fw-semibold">Easy</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-4 col-md-4">
-                    <div class="card text-center mb-0">
-                        <div class="card-body px-1 py-3">
-                            <div class="fs-2 fw-bold text-warning">{{ $examSet->medium_count }}</div>
-                            <div class="text-muted small fw-semibold">Medium</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-4 col-md-4">
-                    <div class="card text-center mb-0">
-                        <div class="card-body px-1 py-3">
-                            <div class="fs-2 fw-bold text-danger">{{ $examSet->hard_count }}</div>
-                            <div class="text-muted small fw-semibold">Hard</div>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Bloom's Taxonomy --}}
-                <div class="col-2 col-md-2">
-                    <div class="card text-center mb-0">
-                        <div class="card-body px-1 py-3">
-                            <div class="fs-2 fw-bold color-remember">{{ $examSet->remember_count }}</div>
-                            <div class="text-muted small fw-semibold">Remember</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-2 col-md-2">
-                    <div class="card text-center mb-0">
-                        <div class="card-body px-1 py-3">
-                            <div class="fs-2 fw-bold color-understand">{{ $examSet->understand_count }}</div>
-                            <div class="text-muted small fw-semibold">Understand</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-2 col-md-2">
-                    <div class="card text-center mb-0">
-                        <div class="card-body px-1 py-3">
-                            <div class="fs-2 fw-bold color-apply">{{ $examSet->apply_count }}</div>
-                            <div class="text-muted small fw-semibold">Apply</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-2 col-md-2">
-                    <div class="card text-center mb-0">
-                        <div class="card-body px-1 py-3">
-                            <div class="fs-2 fw-bold color-analyze">{{ $examSet->analyze_count }}</div>
-                            <div class="text-muted small fw-semibold">Analyze</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-2 col-md-2">
-                    <div class="card text-center mb-0">
-                        <div class="card-body px-1 py-3">
-                            <div class="fs-2 fw-bold color-evaluate">{{ $examSet->evaluate_count }}</div>
-                            <div class="text-muted small fw-semibold">Evaluate</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-2 col-md-2">
-                    <div class="card text-center mb-0">
-                        <div class="card-body px-1 py-3">
-                            <div class="fs-2 fw-bold color-create">{{ $examSet->create_count }}</div>
-                            <div class="text-muted small fw-semibold">Create</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="row g-2 mb-3">
-        <div class="col-lg-12">
-            @if($examSet->ai_reasoning)
-            <div class="ai-reasoning-box">
-                <div class="d-flex align-items-center text-primary gap-2 mb-2">
-                    <i class="bi bi-stack"></i>
-                    <strong>AI Selection Reasoning</strong>
-                </div>
-                <p class="mb-0 text-muted" style="font-size:.9rem">{{ $examSet->ai_reasoning }}</p>
-            </div>
-            @endif
-        </div>
-    </div>
-
-    <div class="row g-3">
-
-        <div class="col-lg-8">
-            <div class="card">
-
-                <div class="card-header border-bottom py-3">
-                    <div class="d-flex align-item-center justify-content-between">
-                        <h6 class="card-title p-0 m-0">
-                            <i class="bi bi-list-check text-theme me-1"></i>
-                            Selected Questions
-                        </h6>
-                    </div>
-                </div>
-
-                {{-- Marks edit form (only when active + not published) --}}
-                @if($examSet->status === 'active' && !$examSet->published_exam_id)
-                <form id="marksForm"
-                    action="{{ route('admin.academic.aiExamSets.updateMarks', $examSet) }}"
-                    method="POST">
-                    @csrf
-                @endif
-
-                    <div class="card-body p-3">
-
-                        <div class="d-flex align-items-center justify-content-between">
-                            <div class="btn-group w-100 mb-3" role="group">
-                                <button type="button" class="btn btn-sm btn-outline-secondary w-25 active" data-group="all">All</button>
-
-                                {{-- Question type --}}
-                                @if ($examSet->question_type === 'objective')
-                                <button type="button" class="btn btn-sm btn-outline-info w-25" data-group="type" data-value="mcq_4">MCQ 4</button>
-                                <button type="button" class="btn btn-sm btn-outline-primary w-25" data-group="type" data-value="mcq_2">MCQ 2</button>
-                                @elseif ($examSet->question_type === 'subjective')
-                                <button type="button" class="btn btn-sm btn-outline-info w-25" data-group="type" data-value="short_question">Short Q.</button>
-                                <button type="button" class="btn btn-sm btn-outline-primary w-25" data-group="type" data-value="long_question">Long Q.</button>
-                                @elseif ($examSet->question_type === 'mcq_4')
-                                <button type="button" class="btn btn-sm btn-outline-info w-25" data-group="type" data-value="mcq_4">MCQ 4</button>
-                                @elseif ($examSet->question_type === 'mcq_2')
-                                <button type="button" class="btn btn-sm btn-outline-info w-25" data-group="type" data-value="mcq_2">MCQ 2</button>
-                                @elseif ($examSet->question_type === 'short_question')
-                                <button type="button" class="btn btn-sm btn-outline-info w-25" data-group="type" data-value="short_question">Short Q.</button>
-                                @elseif ($examSet->question_type === 'long_question')
-                                <button type="button" class="btn btn-sm btn-outline-info w-25" data-group="type" data-value="long_question">Long Q.</button>
-                                @else
-                                <button type="button" class="btn btn-sm btn-outline-info w-25" data-group="type" data-value="objective">Objective</button>
-                                <button type="button" class="btn btn-sm btn-outline-primary w-25" data-group="type" data-value="subjective">Subjective</button>
-                                @endif
-
-                                {{-- Difficulty --}}
-                                <button type="button" class="btn btn-sm btn-outline-success w-25" data-group="difficulty" data-value="easy">Easy</button>
-                                <button type="button" class="btn btn-sm btn-outline-warning w-25" data-group="difficulty" data-value="medium">Medium</button>
-                                <button type="button" class="btn btn-sm btn-outline-danger w-25" data-group="difficulty" data-value="hard">Hard</button>
-                            </div>
-                        </div>
-
-                        <div id="question-list" class="d-flex flex-column gap-2">
-                            @forelse($questions as $index => $question)
-                            <div class="question-card border mb-2 overflow-hidden {{ $question->difficulty_level }}"
-                                data-difficulty="{{ $question->difficulty_level }}" data-type="{{ $question->question_type }}">
-
-                                {{-- Question header strip --}}
-                                <div class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom bg-light">
-
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="fw-semibold text-dark small">Q{{ $index + 1 }}.</span>
-
-                                        @php
-                                            $filterType = request('question_type', 'all'); // adjust to your filter variable
-                                            $type = $question->question_type;
-
-                                            $badgeClass = match ($filterType) {
-                                                'all' => in_array($type, ['mcq_2', 'mcq_4']) ? 'bg-info' : 'bg-primary',
-                                                'objective' => $type === 'mcq_2' ? 'bg-info' : 'bg-primary',
-                                                'subjective' => $type === 'short_question' ? 'bg-info' : 'bg-primary',
-                                                default => 'bg-info', // mcq_2, mcq_4, short_question, long_question
-                                            };
-
-                                            $badgeLabel = match ($type) {
-                                                'mcq_2' => 'MCQ (2)',
-                                                'mcq_4' => 'MCQ (4)',
-                                                'short_question' => 'Short Q.',
-                                                'long_question' => 'Long Q.',
-                                                default => '',
-                                            };
-                                        @endphp
-                                        <span class="badge rounded-pill {{ $badgeClass }}" title="Question Type">
-                                            {{ $badgeLabel }}
-                                        </span>
-
-                                        <span class="badge rounded-pill
-                                            @if($question->difficulty_level === 'easy') bg-success
-                                            @elseif($question->difficulty_level === 'medium') bg-warning text-dark
-                                            @else bg-danger @endif" title="Question Type">
-                                            {{ ucfirst($question->difficulty_level) }}
-                                        </span>
-
-                                        @if($question->bloom_level)
-                                        <span class="badge rounded-pill bg-{{ $question->bloom_level }}-light color-{{ $question->bloom_level }} border border-{{ $question->bloom_level }}" title="Bloom's Taxonomy Level">
-                                            {{ ucfirst($question->bloom_level) }}
-                                        </span>
-                                        @endif
-                                    </div>
-
-                                    {{-- ✅ MARKS: editable if active, readonly if not --}}
-                                    <div class="d-flex align-items-center gap-1">
-                                        @if($examSet->status === 'active' && !$examSet->published_exam_id)
-                                            {{-- Editable input --}}
-                                            <input type="number" name="marks[{{ $question->id }}]" class="form-control form-control-sm marks-input text-end" style="width: 70px;" value="{{ $question->marks ?? 1 }}" min="0" max="100" step="0.5" data-original="{{ $question->marks ?? 1 }}" oninput="recalcTotal()">
-                                        @else
-                                            {{-- Read-only display --}}
-                                            <span class="fw-semibold text-muted small">{{ $question->marks ?? 1 }}</span>
-                                        @endif
-                                        <span class="text-muted small">mark{{ ($question->marks ?? 1) != 1 ? 's' : '' }}</span>
-                                    </div>
-
-                                </div>
-
-                                {{-- Question body --}}
-                                <div class="px-3 py-3 bg-body">
-                                    <p class="mb-0 fw-semibold lh-base">{!! $question->question_text !!}</p>
-
-                                    @if($question->option_a !== null && $question->option_a !== '')
-                                    <div class="row g-2 mt-2">
-                                        @foreach(['a' => $question->option_a, 'b' => $question->option_b, 'c' => $question->option_c, 'd' => $question->option_d] as $key => $opt)
-                                        @if($opt !== null && $opt !== '')
-                                        @php
-                                        $isCorrectAnswer = $question->correct_answer === $opt;
-                                        @endphp
-                                        <div class="col-md-6">
-                                            <div class="d-flex align-items-start gap-2 {{ $isCorrectAnswer ? 'bg-success-subtle border border-success' : 'bg-body-secondary border border-secondary-subtle' }} rounded-2 px-2 py-1 h-100 small">
-                                                <span class="badge {{ $isCorrectAnswer ? 'bg-success' : 'bg-secondary-subtle text-secondary' }} fw-bold">{{ strtoupper($key) }}</span>
-                                                <span class="small {{ $isCorrectAnswer ? 'text-success fw-semibold' : 'text-muted' }}">{{ $opt }}</span>
-                                            </div>
-                                        </div>
-                                        @endif
-                                        @endforeach
-                                    </div>
-                                    @endif
-                                </div>
-
-                            </div>
-                            @empty
-                            <div class="text-center text-muted py-5">
-                                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
-                                No questions found in this exam set.
-                            </div>
-                            @endforelse
-                        </div>
-
-                    </div>
-
-                    {{-- Save marks button (only when active) --}}
-                    @if($examSet->status === 'active' && !$examSet->published_exam_id)
-                    <div class="card-footer d-flex align-items-center justify-content-between">
-                        <small class="text-muted">
-                            <i class="bi bi-info-circle me-1"></i>
-                            Adjust marks per question then save before publishing.
+                    <div class="d-flex align-items-center justify-content-between small mt-1">
+                        <small class="text-light">
+                            <i class="bi bi-clock-history me-1"></i>Created {{ $examSet->created_at->diffForHumans() ?? '—' }}
                         </small>
-                        <button type="submit" class="btn btn-outline-primary btn-sm">
-                            <i class="bi bi-floppy me-1"></i> Save Marks
+
+                        <button class="btn btn-sm btn-success" title="Download Question Paper as PDF">
+                            <i class="bi bi-file-earmark-pdf"></i>
                         </button>
                     </div>
-                    @endif
+                </div>
 
-                {{-- Close form if active --}}
-                @if($examSet->status === 'active' && !$examSet->published_exam_id)
-                </form>
-                @endif
-
+                <ul class="list-group list-group-flush small">
+                    <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
+                        <span class="text-body-secondary"><i class="bi bi-stopwatch me-2"></i>Duration</span>
+                        <span class="fw-semibold">{{ $examSet->duration_minutes }} mins</span>
+                    </li>
+                    <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
+                        <span class="text-body-secondary"><i class="bi bi-trophy me-2"></i>Total marks</span>
+                        <span class="fw-semibold">{{ $examSet->total_marks }}</span>
+                    </li>
+                    <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
+                        <span class="text-body-secondary"><i class="bi bi-check-circle me-2"></i>Status</span>
+                        @if ($examSet->status === 'draft')
+                        <span class="badge bg-warning text-dark">Draft</span>
+                        @elseif ($examSet->status === 'active')
+                        <span class="badge bg-success">Active</span>
+                        @elseif ($examSet->status === 'archived')
+                        <span class="badge bg-secondary">Archived</span>
+                        @endif
+                    </li>
+                    <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
+                        <span class="text-body-secondary"><i class="bi bi-book me-2"></i>Syllabus</span>
+                        @php
+                        $syllabusFileNames = collect($examSet->syllabus_files ?? [])
+                        ->map(fn ($file) => is_array($file) ? ($file['name'] ?? '') : $file)
+                        ->filter(fn ($fileName) => is_string($fileName) && $fileName !== '')
+                        ->values();
+                        @endphp
+                        @if($syllabusFileNames->isNotEmpty())
+                        <span title="{{ $syllabusFileNames->implode(', ') }}">{{ $syllabusFileNames->count() }} Files</span>
+                        @else
+                        <span>No Files</span>
+                        @endif
+                    </li>
+                </ul>
             </div>
-        </div>
 
-        <div class="col-lg-4">
-
+            {{-- Question Distribution --}}
             <div class="card mb-3">
 
                 <div class="card-header">
@@ -526,7 +219,7 @@
                     @endphp
                     <div class="mb-2">
                         <div class="d-flex justify-content-between mb-1">
-                            <small class="color-{{ $bloomColors[$level] }} fw-semibold">{{ $label }}</small>
+                            <small class="text-{{ $bloomColors[$level] }} fw-semibold">{{ $label }}</small>
                             <small class="text-muted">{{ $count }} / {{ $target }} ({{ $pct }}%)</small>
                         </div>
                         <div class="progress" style="height:6px">
@@ -556,6 +249,7 @@
 
             </div>
 
+            {{-- Exam Status --}}
             <div class="card mb-0">
 
                 <div class="card-header">
@@ -667,7 +361,189 @@
                 </div>
             </div>
             @endif
+        </div>
 
+
+        <div class="col-lg-8">
+            {{-- AI Reasoning --}}
+            @if($examSet->ai_reasoning)
+            <div class="ai-reasoning-box mb-3">
+                <div class="d-flex align-items-center text-primary gap-2 mb-2">
+                    <i class="bi bi-stack"></i>
+                    <strong>AI Selection Reasoning</strong>
+                </div>
+                <p class="mb-0 text-muted" style="font-size:.9rem">{{ $examSet->ai_reasoning }}</p>
+            </div>
+            @endif
+
+            {{-- Generated Questions --}}
+            <div class="card">
+
+                <div class="card-header border-bottom py-3">
+                    <div class="d-flex align-item-center justify-content-between">
+                        <h6 class="card-title p-0 m-0">
+                            <i class="bi bi-list-check text-theme me-1"></i>
+                            Selected Questions
+                        </h6>
+                    </div>
+                </div>
+
+                {{-- Marks edit form (only when active + not published) --}}
+                @if($examSet->status === 'active' && !$examSet->published_exam_id)
+                <form id="marksForm"
+                    action="{{ route('admin.academic.aiExamSets.updateMarks', $examSet) }}"
+                    method="POST">
+                    @csrf
+                @endif
+
+                    <div class="card-body p-3">
+
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="btn-group w-100 mb-3" role="group">
+                                <button type="button" class="btn btn-sm btn-outline-secondary w-25 active" data-group="all">All</button>
+
+                                {{-- Question type --}}
+                                @if ($examSet->question_type === 'objective')
+                                <button type="button" class="btn btn-sm btn-outline-info w-25" data-group="type" data-value="mcq_4">MCQ 4</button>
+                                <button type="button" class="btn btn-sm btn-outline-primary w-25" data-group="type" data-value="mcq_2">MCQ 2</button>
+                                @elseif ($examSet->question_type === 'subjective')
+                                <button type="button" class="btn btn-sm btn-outline-info w-25" data-group="type" data-value="short_question">Short Q.</button>
+                                <button type="button" class="btn btn-sm btn-outline-primary w-25" data-group="type" data-value="long_question">Long Q.</button>
+                                @elseif ($examSet->question_type === 'mcq_4')
+                                <button type="button" class="btn btn-sm btn-outline-info w-25" data-group="type" data-value="mcq_4">MCQ 4</button>
+                                @elseif ($examSet->question_type === 'mcq_2')
+                                <button type="button" class="btn btn-sm btn-outline-info w-25" data-group="type" data-value="mcq_2">MCQ 2</button>
+                                @elseif ($examSet->question_type === 'short_question')
+                                <button type="button" class="btn btn-sm btn-outline-info w-25" data-group="type" data-value="short_question">Short Q.</button>
+                                @elseif ($examSet->question_type === 'long_question')
+                                <button type="button" class="btn btn-sm btn-outline-info w-25" data-group="type" data-value="long_question">Long Q.</button>
+                                @else
+                                <button type="button" class="btn btn-sm btn-outline-info w-25" data-group="type" data-value="objective">Objective</button>
+                                <button type="button" class="btn btn-sm btn-outline-primary w-25" data-group="type" data-value="subjective">Subjective</button>
+                                @endif
+
+                                {{-- Difficulty --}}
+                                <button type="button" class="btn btn-sm btn-outline-success w-25" data-group="difficulty" data-value="easy">Easy</button>
+                                <button type="button" class="btn btn-sm btn-outline-warning w-25" data-group="difficulty" data-value="medium">Medium</button>
+                                <button type="button" class="btn btn-sm btn-outline-danger w-25" data-group="difficulty" data-value="hard">Hard</button>
+                            </div>
+                        </div>
+
+                        <div id="question-list" class="d-flex flex-column gap-2">
+                            @forelse($questions as $index => $question)
+                            <div class="question-card border mb-2 overflow-hidden {{ $question->difficulty_level }}"
+                                data-difficulty="{{ $question->difficulty_level }}" data-type="{{ $question->question_type }}">
+
+                                {{-- Question header strip --}}
+                                <div class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom bg-light">
+
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="fw-semibold text-dark small">Q{{ $index + 1 }}.</span>
+
+                                        @php
+                                            $filterType = request('question_type', 'all'); // adjust to your filter variable
+                                            $type = $question->question_type;
+
+                                            $badgeClass = match ($filterType) {
+                                                'all' => in_array($type, ['mcq_2', 'mcq_4']) ? 'bg-info' : 'bg-primary',
+                                                'objective' => $type === 'mcq_2' ? 'bg-info' : 'bg-primary',
+                                                'subjective' => $type === 'short_question' ? 'bg-info' : 'bg-primary',
+                                                default => 'bg-info', // mcq_2, mcq_4, short_question, long_question
+                                            };
+
+                                            $badgeLabel = match ($type) {
+                                                'mcq_2' => 'MCQ (2)',
+                                                'mcq_4' => 'MCQ (4)',
+                                                'short_question' => 'Short Q.',
+                                                'long_question' => 'Long Q.',
+                                                default => '',
+                                            };
+                                        @endphp
+                                        <span class="badge rounded-pill {{ $badgeClass }}" title="Question Type">
+                                            {{ $badgeLabel }}
+                                        </span>
+
+                                        <span class="badge rounded-pill
+                                            @if($question->difficulty_level === 'easy') bg-success
+                                            @elseif($question->difficulty_level === 'medium') bg-warning text-dark
+                                            @else bg-danger @endif" title="Question Type">
+                                            {{ ucfirst($question->difficulty_level) }}
+                                        </span>
+
+                                        @if($question->bloom_level)
+                                        <span class="badge rounded-pill bg-{{ $question->bloom_level }}-light text-{{ $question->bloom_level }} border border-{{ $question->bloom_level }}" title="Bloom's Taxonomy Level">
+                                            {{ ucfirst($question->bloom_level) }}
+                                        </span>
+                                        @endif
+                                    </div>
+
+                                    {{-- ✅ MARKS: editable if active, readonly if not --}}
+                                    <div class="d-flex align-items-center gap-1">
+                                        @if($examSet->status === 'active' && !$examSet->published_exam_id)
+                                            {{-- Editable input --}}
+                                            <input type="number" name="marks[{{ $question->id }}]" class="form-control form-control-sm marks-input text-end" style="width: 70px;" value="{{ $question->marks ?? 1 }}" min="0" max="100" step="0.5" data-original="{{ $question->marks ?? 1 }}" oninput="recalcTotal()">
+                                        @else
+                                            {{-- Read-only display --}}
+                                            <span class="fw-semibold text-muted small">{{ $question->marks ?? 1 }}</span>
+                                        @endif
+                                        <span class="text-muted small">mark{{ ($question->marks ?? 1) != 1 ? 's' : '' }}</span>
+                                    </div>
+
+                                </div>
+
+                                {{-- Question body --}}
+                                <div class="px-3 py-3 bg-body">
+                                    <p class="mb-0 fw-semibold lh-base">{!! $question->question_text !!}</p>
+
+                                    @if($question->option_a !== null && $question->option_a !== '')
+                                    <div class="row g-2 mt-2">
+                                        @foreach(['a' => $question->option_a, 'b' => $question->option_b, 'c' => $question->option_c, 'd' => $question->option_d] as $key => $opt)
+                                        @if($opt !== null && $opt !== '')
+                                        @php
+                                        $isCorrectAnswer = $question->correct_answer === $opt;
+                                        @endphp
+                                        <div class="col-md-6">
+                                            <div class="d-flex align-items-start gap-2 {{ $isCorrectAnswer ? 'bg-success-subtle border border-success' : 'bg-body-secondary border border-secondary-subtle' }} rounded-2 px-2 py-1 h-100 small">
+                                                <span class="badge {{ $isCorrectAnswer ? 'bg-success' : 'bg-secondary-subtle text-secondary' }} fw-bold">{{ strtoupper($key) }}</span>
+                                                <span class="small {{ $isCorrectAnswer ? 'text-success fw-semibold' : 'text-muted' }}">{{ $opt }}</span>
+                                            </div>
+                                        </div>
+                                        @endif
+                                        @endforeach
+                                    </div>
+                                    @endif
+                                </div>
+
+                            </div>
+                            @empty
+                            <div class="text-center text-muted py-5">
+                                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                No questions found in this exam set.
+                            </div>
+                            @endforelse
+                        </div>
+
+                    </div>
+
+                    {{-- Save marks button (only when active) --}}
+                    @if($examSet->status === 'active' && !$examSet->published_exam_id)
+                    <div class="card-footer d-flex align-items-center justify-content-between">
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Adjust marks per question then save before publishing.
+                        </small>
+                        <button type="submit" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-floppy me-1"></i> Save Marks
+                        </button>
+                    </div>
+                    @endif
+
+                {{-- Close form if active --}}
+                @if($examSet->status === 'active' && !$examSet->published_exam_id)
+                </form>
+                @endif
+
+            </div>
         </div>
 
     </div>

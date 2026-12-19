@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Academic\QuestionLibraryFormRequest;
 use App\Models\Academic\AcaQuestionLibrary;
 use App\Models\Academic\AcaStructuredQuestion;
+use App\Support\StructuredQuestionSummary;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -120,29 +121,15 @@ class AcaQuestionLibraryController extends Controller
         $parts = collect($request->input('parts', []))->values();
 
         if ($structured) {
-            $difficultyRanks = ['easy' => 1, 'medium' => 2, 'hard' => 3];
-            $bloomRanks = [
-                'remember' => 1,
-                'understand' => 2,
-                'apply' => 3,
-                'analyze' => 4,
-                'evaluate' => 5,
-                'create' => 6,
-            ];
-            $difficulty = $parts
-                ->sortByDesc(fn ($part) => $difficultyRanks[$part['difficulty_level']] ?? 0)
-                ->first()['difficulty_level'] ?? 'medium';
-            $bloom = $parts
-                ->sortByDesc(fn ($part) => $bloomRanks[$part['bloom_level']] ?? 0)
-                ->first()['bloom_level'] ?? 'remember';
+            $summary = StructuredQuestionSummary::fromParts($parts->all());
 
             return [
                 'topic' => $request->topic,
                 'question_type' => $request->question_type,
                 'question_text' => $request->input('question_text') ?? '',
-                'difficulty_level' => $difficulty,
-                'bloom_level' => $bloom,
-                'marks' => $parts->sum(fn ($part) => (float) $part['marks']),
+                'difficulty_level' => $summary['difficulty_level'],
+                'bloom_level' => $summary['bloom_level'],
+                'marks' => $summary['marks'],
                 'evaluation_type' => 'manual',
                 'option_a' => null,
                 'option_b' => null,

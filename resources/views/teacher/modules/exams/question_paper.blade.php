@@ -143,7 +143,7 @@
                                         data-option_d="{{ $question->option_d }}"
                                         data-correct_answer="{{ $question->correct_answer }}"
                                         data-question_order="{{ $question->question_order }}"
-                                        data-question_figure="{{ $question->question_figure ? asset('storage/question_figure/' . $question->question_figure) : '' }}"
+                                        data-question_figure="{{ $question->question_figure ? asset('assets/storage/question_figure/' . $question->question_figure) : '' }}"
                                         data-bs-toggle="modal" data-bs-target="#addCustomQuestionModal" title="Edit">
                                             <i class="bi bi-pencil-square"></i>
                                         </a>
@@ -172,7 +172,7 @@
 
                                     @if($question->question_figure)
                                     <div class="ratio ratio-16x9 w-50 mx-auto mb-3 border rounded bg-light">
-                                        <img src="{{ asset('storage/question_figure/' . $question->question_figure) }}"
+                                        <img src="{{ asset('assets/storage/question_figure/' . $question->question_figure) }}"
                                             alt="Question Figure"
                                             class="object-fit-contain p-2">
                                     </div>

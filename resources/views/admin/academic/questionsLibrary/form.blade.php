@@ -352,13 +352,6 @@
             $btn.trigger('focus');
         }
 
-        function setSnippet($p) {
-            const collapsed = $p.hasClass('is-collapsed');
-            $p.find('.part-snippet').text(
-                collapsed ? ($p.find('.part-text').val().trim() || '(empty)') : ''
-            );
-        }
-
         // Header badges follow the part's fields
         const DIFF_LABEL = @json($difficultyLevels);
         const BLOOM_LABEL = @json(collect($bloomLevels)->map(fn ($m) => $m['label']));
@@ -505,12 +498,18 @@
             if (type === 'structured_question') {
                 $('#eval-manual').prop('checked', true);
                 // Number the parts in page order, so validation errors land on the right card.
-                // Two passes: two radios must never share a name, or one gets unticked.
-                const rename = (from, to) => $parts().each(function(i) {
-                    $(this).find('[name]').each(function() { this.name = this.name.replace(from, to + '[' + i + ']'); });
+                // Temporarily give every part a unique temporary index before restoring
+                // ordered parts[] names. This keeps radio groups from sharing a name.
+                $parts().each(function(i) {
+                    $(this).find('[name]').each(function() {
+                        this.name = this.name.replace(/^parts\[\d+\]/, 'tmp[' + i + ']');
+                    });
                 });
-                rename(/^parts\[\d+\]/, 'tmp');
-                rename(/^tmp\[\d+\]/, 'parts');
+                $parts().each(function(i) {
+                    $(this).find('[name]').each(function() {
+                        this.name = this.name.replace(/^tmp\[\d+\]/, 'parts[' + i + ']');
+                    });
+                });
                 return;
             }
 

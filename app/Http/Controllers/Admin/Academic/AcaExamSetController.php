@@ -298,12 +298,12 @@ class AcaExamSetController extends Controller
 
                 $copiedFigure = null;
                 if ($lib->question_figure) {
-                    $sourcePath = public_path('storage/question_figure/library/' . $lib->question_figure);
+                    $sourcePath = public_path('assets/storage/question_figure/library/' . $lib->question_figure);
                     if (file_exists($sourcePath)) {
                         $extension   = pathinfo($lib->question_figure, PATHINFO_EXTENSION);
                         $newFileName = substr(Str::slug(Str::limit($lib->question_text, 20)), 0, 20)
                                     . '-' . time() . '-' . $lib->id . '.' . $extension;
-                        $destPath    = public_path('storage/question_figure/' . $newFileName);
+                        $destPath    = public_path('assets/storage/question_figure/' . $newFileName);
                         copy($sourcePath, $destPath);
                         $copiedFigure = $newFileName;
                     }

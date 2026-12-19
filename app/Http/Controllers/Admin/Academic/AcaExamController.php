@@ -11,6 +11,9 @@ use App\Models\Academic\AcaExamRule;
 use App\Models\Academic\AcaExamRuleMap;
 use App\Models\Academic\AcaQuestion;
 use App\Models\Academic\AcaQuestionLibrary;
+use App\Models\Academic\AcaStructuredQuestion;
+use App\Support\StructuredQuestionSummary;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -155,8 +158,9 @@ class AcaExamController extends Controller
     public function questionPaper(AcaExam $exam)
     {
         $serialNo = 1;
-        $exam->load('questions');
-        $questionLibrary = AcaQuestionLibrary::where('is_active', true)
+        $exam->load('questions.parts');
+        $questionLibrary = AcaQuestionLibrary::with('parts')
+            ->where('is_active', true)
             ->orderBy('topic')
             ->orderBy('id')
             ->get()
@@ -168,48 +172,29 @@ class AcaExamController extends Controller
     public function storeQuestion(QuestionFormRequest $request, AcaExam $exam)
     {
         try {
-            $questionFigurePath = null;
+            return DB::transaction(function () use ($request, $exam) {
+                $structured = $request->question_type === 'structured_question';
+                $questionData = $this->examQuestionData($request);
+                $questionData['question_figure'] = $structured
+                    ? null
+                    : $this->uploadQuestionFigure($request->file('question_figure'), $request->question_text);
+                $questionData['created_by'] = auth()->id();
 
-            if ($request->hasFile('question_figure')) {
-                $uploadPath = 'storage/question_figure/';
-                $file       = $request->file('question_figure');
-                $extension  = $file->getClientOriginalExtension();
-                $fileName   = substr(Str::slug($request->question_text), 0, 20) . '-' . time() . '.' . $extension;
-                $file->move($uploadPath, $fileName);
-                $questionFigurePath = $fileName;
-            }
+                $question = $exam->questions()->create($questionData);
+                if ($structured) {
+                    $this->syncExamStructuredParts($request, $question);
+                }
 
-            AcaQuestion::create([
-                'exam_id'          => $exam->id,
-                'question_type'    => $request->question_type,
-                'question_text'    => $request->question_text,
-                'difficulty_level' => $request->difficulty_level,
-                'bloom_level'      => $request->bloom_level,
-                'marks'            => $request->marks,
-                'evaluation_type'  => $request->evaluation_type,
-                'option_a'         => $request->option_a,
-                'option_b'         => $request->option_b,
-                'option_c'         => $request->option_c,
-                'option_d'         => $request->option_d,
-                'correct_answer'   => $request->correct_answer,
-                'question_figure'  => $questionFigurePath,
-                'question_order'   => $request->question_order ?? 0,
-                'is_active'        => true,
-                'created_by'       => auth()->id(),
-            ]);
+                $this->updateExamQuestionTotals($exam);
 
-            $exam->update([
-                'total_questions' => $exam->questions()->count(),
-                'total_marks'     => $exam->questions()->sum('marks'),
-                'passing_marks'   => $exam->questions()->sum('marks') * 0.4,
-            ]);
-
-            return redirect()->route('admin.academic.exams.questionPaper', $exam->id)
-                ->with('success', 'Question added successfully.');
+                return redirect()->route('admin.academic.exams.questionPaper', $exam->id)
+                    ->with('success', 'Question added successfully.');
+            });
 
         } catch (\Throwable $exception) {
+            report($exception);
             return back()->withInput()
-                ->with('error', 'Question could not be created. Please try again.' . $exception->getMessage());
+                ->with('error', 'Question could not be created. Please try again.');
         }
     }
 
@@ -221,114 +206,334 @@ class AcaExamController extends Controller
         ]);
 
         try {
-            $libraries = AcaQuestionLibrary::whereIn('id', $request->library_question_ids)
-                                        ->where('is_active', true)
-                                        ->get();
+            $added = 0;
+            $skipped = 0;
 
-            foreach ($libraries as $lib) {
-                $alreadyExists = $exam->questions()
-                                    ->where('question_text', $lib->question_text)
-                                    ->exists();
-                if ($alreadyExists) continue;
+            DB::transaction(function () use ($request, $exam, &$added, &$skipped) {
+                $libraries = AcaQuestionLibrary::with('parts')
+                    ->whereIn('id', $request->library_question_ids)
+                    ->where('is_active', true)
+                    ->get();
 
-                // Copy question_figure from library folder to question folder
-                $copiedFigure = null;
-                if ($lib->question_figure) {
-                    $sourcePath = public_path('storage/question_figure/library/' . $lib->question_figure);
+                foreach ($libraries as $lib) {
+                    $structured = $lib->question_type === 'structured_question';
+                    $text = (string) $lib->question_text;
 
-                    if (file_exists($sourcePath)) {
-                        $extension   = pathinfo($lib->question_figure, PATHINFO_EXTENSION);
-                        $newFileName = substr(Str::slug(Str::limit($lib->question_text, 20)), 0, 20)
-                                    . '-' . time() . '-' . uniqid()
-                                    . '.' . $extension;
-
-                        $destPath = public_path('storage/question_figure/' . $newFileName);
-
-                        copy($sourcePath, $destPath);
-                        $copiedFigure = $newFileName;
+                    // Structured questions can have blank text, so only dedupe when there is text
+                    if ($text !== '' && $exam->questions()->where('question_text', $text)->exists()) {
+                        $skipped++;
+                        continue;
                     }
+
+                    // A structured question without parts would be added with 0 marks
+                    if ($structured && $lib->parts->isEmpty()) {
+                        $skipped++;
+                        continue;
+                    }
+
+                    if ($structured) {
+                        $summary = StructuredQuestionSummary::fromParts(
+                            $lib->parts->map->only(['question_text', 'marks', 'difficulty_level', 'bloom_level', 'correct_answer'])->all()
+                        );
+
+                        $data = [
+                            'difficulty_level' => $summary['difficulty_level'],
+                            'bloom_level'      => $summary['bloom_level'],
+                            'marks'            => $summary['marks'],
+                            'evaluation_type'  => 'manual',
+                            'option_a' => null, 'option_b' => null, 'option_c' => null, 'option_d' => null,
+                            'correct_answer'   => null,
+                            'question_figure'  => null, // same as storeQuestion(): the parent has no figure
+                        ];
+                    } else {
+                        $data = [
+                            'difficulty_level' => $lib->difficulty_level ?? 'medium',
+                            'bloom_level'      => $lib->bloom_level,
+                            'marks'            => $lib->marks ?? 1,
+                            'evaluation_type'  => $lib->correct_answer ? 'automatic' : 'manual',
+                            'option_a'         => $lib->option_a,
+                            'option_b'         => $lib->option_b,
+                            'option_c'         => $lib->option_c,
+                            'option_d'         => $lib->option_d,
+                            'correct_answer'   => $lib->correct_answer,
+                            'question_figure'  => $this->copyLibraryFigure(
+                                $lib->question_figure,
+                                'assets/storage/question_figure/library',
+                                'assets/storage/question_figure',
+                                $text
+                            ),
+                        ];
+                    }
+
+                    $question = AcaQuestion::create($data + [
+                        'exam_id'        => $exam->id,
+                        'question_type'  => $lib->question_type,
+                        'question_text'  => $text,
+                        'question_order' => $lib->question_order ?? 0,
+                        'is_active'      => true,
+                        'created_by'     => auth()->id(),
+                    ]);
+
+                    if ($structured) {
+                        foreach ($lib->parts as $index => $part) {
+                            AcaStructuredQuestion::create([
+                                'question_id'      => $question->id,
+                                'question_text'    => $part->question_text,
+                                'difficulty_level' => $part->difficulty_level,
+                                'bloom_level'      => $part->bloom_level,
+                                'marks'            => $part->marks,
+                                'correct_answer'   => $part->correct_answer,
+                                // Exam part figures live in assets/storage/question_figure
+                                'question_figure'  => $this->copyLibraryFigure(
+                                    $part->question_figure,
+                                    'assets/storage/question_figure/library',
+                                    'assets/storage/question_figure',
+                                    $part->question_text
+                                ),
+                                'part_order'       => $index,
+                                'is_active'        => true,
+                                'created_by'       => auth()->id(),
+                            ]);
+                        }
+                    }
+
+                    $added++;
                 }
 
-                AcaQuestion::create([
-                    'exam_id'          => $exam->id,
-                    'question_type'    => $lib->question_type,
-                    'question_text'    => $lib->question_text,
-                    'difficulty_level' => $lib->difficulty_level ?? 'medium',
-                    'bloom_level'      => $lib->bloom_level,
-                    'marks'            => $lib->marks            ?? 1,
-                    'evaluation_type'  => $lib->correct_answer ? 'automatic' : 'manual',
-                    'option_a'         => $lib->option_a,
-                    'option_b'         => $lib->option_b,
-                    'option_c'         => $lib->option_c,
-                    'option_d'         => $lib->option_d,
-                    'correct_answer'   => $lib->correct_answer,
-                    'question_figure'  => $copiedFigure,
-                    'question_order'   => $lib->question_order ?? 0,
-                    'is_active'        => true,
-                    'created_by'       => auth()->id(),
-                ]);
+                $this->updateExamQuestionTotals($exam);
+            });
+
+            $message = "$added question(s) added from library successfully.";
+            if ($skipped) {
+                $message .= " $skipped skipped (already in this exam or structured with no parts).";
             }
 
-            $exam->update([
-                'total_questions' => $exam->questions()->count(),
-                'total_marks'     => $exam->questions()->sum('marks'),
-                'passing_marks'   => $exam->questions()->sum('marks') * 0.4,
-            ]);
-
             return redirect()->route('admin.academic.exams.questionPaper', $exam->id)
-                            ->with('success', $libraries->count() . ' question(s) added from library successfully.');
+                ->with('success', $message);
 
         } catch (\Throwable $exception) {
-            return back()->with('error', 'Questions could not be added. ' . $exception->getMessage());
+            report($exception);
+            return back()->with('error', 'Questions could not be added. Please try again.');
         }
+    }
+
+    private function copyLibraryFigure(?string $fileName, string $sourceDir, string $destDir, ?string $text): ?string
+    {
+        if (!$fileName) {
+            return null;
+        }
+
+        $source = public_path($sourceDir . '/' . $fileName);
+        if (!file_exists($source)) {
+            return null;
+        }
+
+        $newName = substr(Str::slug(Str::limit($text ?: 'question', 20)) ?: 'question', 0, 20)
+            . '-' . time() . '-' . Str::random(6)
+            . '.' . pathinfo($fileName, PATHINFO_EXTENSION);
+
+        copy($source, public_path($destDir . '/' . $newName));
+
+        return $newName;
     }
 
     public function updateQuestion(QuestionFormRequest $request, AcaExam $exam, AcaQuestion $question)
     {
         try {
-            if ($request->hasFile('question_figure')) {
-                $uploadPath = 'storage/question_figure/';
+            return DB::transaction(function () use ($request, $exam, $question) {
+                $structured = $request->question_type === 'structured_question';
+                $questionData = $this->examQuestionData($request);
+                $questionData['question_figure'] = $this->examQuestionFigureForUpdate($request, $question, $structured);
+                $questionData['updated_by'] = auth()->id();
+                $question->update($questionData);
 
-                // Delete old
-                if ($question->question_figure && file_exists($uploadPath . $question->question_figure)) {
-                    unlink($uploadPath . $question->question_figure);
+                if ($structured) {
+                    $this->syncExamStructuredParts($request, $question);
+                } else {
+                    $question->parts()->get()->each(function ($part) {
+                        $part->delete();
+                    });
                 }
 
-                $file      = $request->file('question_figure');
-                $extension = $file->getClientOriginalExtension();
-                $fileName  = substr(Str::slug($request->question_text), 0, 20) . '-' . time() . '.' . $extension;
-                $file->move($uploadPath, $fileName);
-                $question->question_figure = $fileName;
-            }
+                $this->updateExamQuestionTotals($exam);
 
-            $question->update([
-                'topic'            => $request->topic ?? 'General',
-                'question_type'    => $request->question_type,
-                'question_text'    => $request->question_text,
-                'difficulty_level' => $request->difficulty_level,
-                'marks'            => $request->marks,
-                'evaluation_type'  => $request->evaluation_type,
-                'option_a'         => $request->option_a,
-                'option_b'         => $request->option_b,
-                'option_c'         => $request->option_c,
-                'option_d'         => $request->option_d,
-                'correct_answer'   => $request->correct_answer,
-                'question_order'   => $request->question_order ?? $question->question_order,
-                'updated_by'       => auth()->id(),
-            ]);
-
-            $exam->update([
-                'total_marks' => $exam->questions()->sum('marks'),
-                'passing_marks'   => $exam->questions()->sum('marks') * 0.4,
-            ]);
-
-            return redirect()->route('admin.academic.exams.questionPaper', $exam->id)
-                ->with('success', 'Question updated successfully.');
+                return redirect()->route('admin.academic.exams.questionPaper', $exam->id)
+                    ->with('success', 'Question updated successfully.');
+            });
 
         } catch (\Throwable $exception) {
+            report($exception);
             return back()->withInput()
                 ->with('error', 'Question could not be updated. Please try again.');
         }
+    }
+
+    private function examQuestionData(QuestionFormRequest $request): array
+    {
+        if ($request->question_type === 'structured_question') {
+            $parts = collect($request->input('parts', []))->values();
+            $summary = StructuredQuestionSummary::fromParts($parts->all());
+
+            return [
+                'question_type' => $request->question_type,
+                'question_text' => $request->input('question_text') ?? '',
+                'difficulty_level' => $summary['difficulty_level'],
+                'bloom_level' => $summary['bloom_level'],
+                'marks' => $summary['marks'],
+                'evaluation_type' => 'manual',
+                'option_a' => null,
+                'option_b' => null,
+                'option_c' => null,
+                'option_d' => null,
+                'correct_answer' => null,
+                'question_order' => $request->input('question_order') ?? 0,
+                'is_active' => $request->boolean('is_active'),
+            ];
+        }
+
+        return [
+            'question_type' => $request->question_type,
+            'question_text' => $request->question_text,
+            'difficulty_level' => $request->difficulty_level,
+            'bloom_level' => $request->bloom_level,
+            'marks' => $request->marks,
+            'evaluation_type' => $request->evaluation_type,
+            'option_a' => $request->option_a,
+            'option_b' => $request->option_b,
+            'option_c' => $request->option_c,
+            'option_d' => $request->option_d,
+            'correct_answer' => $request->correct_answer,
+            'question_order' => $request->input('question_order') ?? 0,
+            'is_active' => $request->boolean('is_active'),
+        ];
+    }
+
+    private function examQuestionFigureForUpdate(
+        QuestionFormRequest $request,
+        AcaQuestion $question,
+        bool $structured
+    ): ?string {
+        if ($structured) {
+            return null;
+        }
+
+        if ($request->hasFile('question_figure')) {
+            $this->deleteQuestionFigure($question->question_figure);
+            return $this->uploadQuestionFigure($request->file('question_figure'), $request->question_text);
+        }
+
+        if ($request->boolean('remove_figure')) {
+            $this->deleteQuestionFigure($question->question_figure);
+            return null;
+        }
+
+        return $question->question_figure;
+    }
+
+    private function syncExamStructuredParts(QuestionFormRequest $request, AcaQuestion $question): void
+    {
+        $deletedIds = array_filter($request->input('deleted_parts', []));
+        if ($deletedIds) {
+            $question->parts()->whereIn('id', $deletedIds)->get()->each(function ($part) {
+                $part->delete();
+            });
+        }
+
+        foreach ($request->input('parts', []) as $index => $partData) {
+            $part = !empty($partData['id'])
+                ? $question->parts()->whereKey($partData['id'])->first()
+                : null;
+            $figure = $this->examPartFigureForUpdate($request, $index, $part);
+            $data = [
+                'question_text' => $partData['question_text'],
+                'difficulty_level' => $partData['difficulty_level'],
+                'bloom_level' => $partData['bloom_level'],
+                'marks' => $partData['marks'],
+                'correct_answer' => $partData['correct_answer'] ?? null,
+                'question_figure' => $figure,
+                'part_order' => $index,
+                'is_active' => true,
+            ];
+
+            if ($part) {
+                $data['updated_by'] = auth()->id();
+                $part->update($data);
+            } else {
+                $data['question_id'] = $question->id;
+                $data['created_by'] = auth()->id();
+                AcaStructuredQuestion::create($data);
+            }
+        }
+    }
+
+    private function examPartFigureForUpdate(
+        QuestionFormRequest $request,
+        int $index,
+        ?AcaStructuredQuestion $part
+    ): ?string {
+        if ($request->hasFile("parts.$index.question_figure")) {
+            $this->deleteStructuredQuestionFigure($part?->question_figure);
+            return $this->uploadStructuredQuestionFigure(
+                $request->file("parts.$index.question_figure"),
+                $request->input("parts.$index.question_text", 'structured-part')
+            );
+        }
+
+        if ($request->boolean("parts.$index.remove_figure")) {
+            $this->deleteStructuredQuestionFigure($part?->question_figure);
+            return null;
+        }
+
+        return $part?->question_figure;
+    }
+
+    private function uploadQuestionFigure($file, ?string $questionText): ?string
+    {
+        if (!$file) {
+            return null;
+        }
+
+        $fileName = substr(Str::slug($questionText ?: 'question'), 0, 20)
+            . '-' . time() . '-' . Str::random(6) . '.' . $file->getClientOriginalExtension();
+        $file->move('assets/storage/question_figure/', $fileName);
+
+        return $fileName;
+    }
+
+    private function uploadStructuredQuestionFigure($file, ?string $questionText): ?string
+    {
+        if (!$file) {
+            return null;
+        }
+
+        $fileName = substr(Str::slug($questionText ?: 'structured-part'), 0, 20)
+            . '-' . time() . '-' . Str::random(6) . '.' . $file->getClientOriginalExtension();
+        $file->move('assets/storage/question_figure/', $fileName);
+
+        return $fileName;
+    }
+
+    private function deleteQuestionFigure(?string $fileName): void
+    {
+        if ($fileName && file_exists('assets/storage/question_figure/' . $fileName)) {
+            unlink('assets/storage/question_figure/' . $fileName);
+        }
+    }
+
+    private function deleteStructuredQuestionFigure(?string $fileName): void
+    {
+        if ($fileName && file_exists('assets/storage/question_figure/' . $fileName)) {
+            unlink('assets/storage/question_figure/' . $fileName);
+        }
+    }
+
+    private function updateExamQuestionTotals(AcaExam $exam): void
+    {
+        $exam->update([
+            'total_questions' => $exam->questions()->count(),
+            'total_marks' => $exam->questions()->sum('marks'),
+            'passing_marks' => $exam->questions()->sum('marks') * 0.4,
+        ]);
     }
 
     public function destroyQuestion(AcaExam $exam, AcaQuestion $question)

@@ -497,12 +497,18 @@
             if (type === 'structured_question') {
                 $('#eval-manual').prop('checked', true);
                 // Number the parts in page order, so validation errors land on the right card.
-                // Two passes: two radios must never share a name, or one gets unticked.
-                const rename = (from, to) => $parts().each(function(i) {
-                    $(this).find('[name]').each(function() { this.name = this.name.replace(from, to + '[' + i + ']'); });
+                // Temporarily give every part a unique temporary index before restoring
+                // ordered parts[] names. This keeps radio groups from sharing a name.
+                $parts().each(function(i) {
+                    $(this).find('[name]').each(function() {
+                        this.name = this.name.replace(/^parts\[\d+\]/, 'tmp[' + i + ']');
+                    });
                 });
-                rename(/^parts\[\d+\]/, 'tmp');
-                rename(/^tmp\[\d+\]/, 'parts');
+                $parts().each(function(i) {
+                    $(this).find('[name]').each(function() {
+                        this.name = this.name.replace(/^tmp\[\d+\]/, 'parts[' + i + ']');
+                    });
+                });
                 return;
             }
 

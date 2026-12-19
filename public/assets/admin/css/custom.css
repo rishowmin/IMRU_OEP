@@ -41,6 +41,11 @@ td {
     background-color: #13415e;
 }
 
+.bg-theme-gradient {
+    background: #13415E;
+    background: linear-gradient(335deg, rgba(19, 65, 94, 1) 0%, rgba(29, 116, 171, 1) 35%, rgba(21, 166, 255, 1) 100%);
+}
+
 .border-theme {
     border-color: #13415e !important;
 }
@@ -1053,27 +1058,27 @@ div.dt-container div.dt-layout-row div.dt-layout-cell.dt-layout-end {
 
 
 
-.color-remember {
+.text-remember {
     color: var(--bloom-remember) !important;
 }
 
-.color-understand {
+.text-understand {
     color: var(--bloom-understand) !important;
 }
 
-.color-apply {
+.text-apply {
     color: var(--bloom-apply) !important;
 }
 
-.color-analyze {
+.text-analyze {
     color: var(--bloom-analyze) !important;
 }
 
-.color-evaluate {
+.text-evaluate {
     color: var(--bloom-evaluate) !important;
 }
 
-.color-create {
+.text-create {
     color: var(--bloom-create) !important;
 }
 
@@ -1611,16 +1616,6 @@ div.dt-container div.dt-layout-row div.dt-layout-cell.dt-layout-end {
     white-space: nowrap;
 }
 
-.part-snippet {
-    flex: 1 1 8rem;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: .85rem;
-    color: var(--bs-secondary-color, #6c757d);
-}
-
 .part {
     transition: box-shadow .2s ease;
 }
@@ -1681,4 +1676,56 @@ div.dt-container div.dt-layout-row div.dt-layout-cell.dt-layout-end {
 
 .add-part:disabled {
     color: var(--bs-secondary-color, #6c757d);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+.question-serial {
+    width: 35px;
+    height: 35px;
+    background: var(--theme-color);
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+    border: 1px solid var(--theme-color);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.part-question-serial {
+    width: 25px;
+    height: 25px;
+    background: var(--bs-primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: bold;
+    border: 1px solid var(--bs-primary);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.add-q-card {
+    border: 2px dashed;
+    border-color: var(--theme-color);
+}
+
+
+.form-check .form-check-input.q-selector {
+    width: 18px;
+    height: 18px;
+    border-radius: 2px;
 }
