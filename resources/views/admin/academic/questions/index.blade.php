@@ -217,17 +217,17 @@
                                                         </td>
                                                         <td class="text-center">
                                                             @if($part->bloom_level == 'remember')
-                                                            <span class="badge rounded-pill bg-remember-light border border-remember color-remember">Remember</span>
+                                                            <span class="badge rounded-pill bg-remember-light border border-remember text-remember">Remember</span>
                                                             @elseif($part->bloom_level == 'understand')
-                                                            <span class="badge rounded-pill bg-understand-light border border-understand color-understand">Understand</span>
+                                                            <span class="badge rounded-pill bg-understand-light border border-understand text-understand">Understand</span>
                                                             @elseif($part->bloom_level == 'apply')
-                                                            <span class="badge rounded-pill bg-apply-light border border-apply color-apply">Apply</span>
+                                                            <span class="badge rounded-pill bg-apply-light border border-apply text-apply">Apply</span>
                                                             @elseif($part->bloom_level == 'analyze')
-                                                            <span class="badge rounded-pill bg-analyze-light border border-analyze color-analyze">Analyze</span>
+                                                            <span class="badge rounded-pill bg-analyze-light border border-analyze text-analyze">Analyze</span>
                                                             @elseif($part->bloom_level == 'evaluate')
-                                                            <span class="badge rounded-pill bg-evaluate-light border border-evaluate color-evaluate">Evaluate</span>
+                                                            <span class="badge rounded-pill bg-evaluate-light border border-evaluate text-evaluate">Evaluate</span>
                                                             @else
-                                                            <span class="badge rounded-pill bg-create-light border border-create color-create">Create</span>
+                                                            <span class="badge rounded-pill bg-create-light border border-create text-create">Create</span>
                                                             @endif
                                                         </td>
                                                         <td class="text-center">

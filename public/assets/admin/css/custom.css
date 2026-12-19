@@ -1581,6 +1581,7 @@ div.dt-container div.dt-layout-row div.dt-layout-cell.dt-layout-end {
 
 .part-head {
     display: flex;
+    justify-content: space-between;
     flex-wrap: wrap;
     align-items: center;
     gap: .5rem .6rem;
