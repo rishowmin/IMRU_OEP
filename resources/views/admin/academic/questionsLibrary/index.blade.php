@@ -55,7 +55,7 @@
                     <div id="collapsequestion" class="accordion-collapse collapse show" aria-labelledby="headingquestion" data-bs-parent="#accordionAcademicquestions">
                         <div class="accordion-body px-0">
 
-                            <table class="table table-sm small" id="questionTable">
+                            <table class="table table-sm small" id="questionLibTable">
                                 <thead>
                                     <tr>
                                         <th width="8%">#</th>
@@ -197,7 +197,7 @@
                                                     @if($question->question_type === 'short_question' || $question->question_type === 'long_question')
                                                     <tr>
                                                         <th class="bg-primary-subtle text-center" width="15%">Evaluation</th>
-                                                        <th class="bg-primary-subtle text-center" width="85%">Correct Option</th>
+                                                        <th class="bg-primary-subtle text-center" width="85%">Correct Answer</th>
                                                     </tr>
                                                     @endif
                                                 </thead>
@@ -219,17 +219,17 @@
                                                         </td>
                                                         <td class="text-center">
                                                             @if($part->bloom_level == 'remember')
-                                                            <span class="badge rounded-pill bg-remember-light border border-remember color-remember">Remember</span>
+                                                            <span class="badge rounded-pill bg-remember-light border border-remember text-remember">Remember</span>
                                                             @elseif($part->bloom_level == 'understand')
-                                                            <span class="badge rounded-pill bg-understand-light border border-understand color-understand">Understand</span>
+                                                            <span class="badge rounded-pill bg-understand-light border border-understand text-understand">Understand</span>
                                                             @elseif($part->bloom_level == 'apply')
-                                                            <span class="badge rounded-pill bg-apply-light border border-apply color-apply">Apply</span>
+                                                            <span class="badge rounded-pill bg-apply-light border border-apply text-apply">Apply</span>
                                                             @elseif($part->bloom_level == 'analyze')
-                                                            <span class="badge rounded-pill bg-analyze-light border border-analyze color-analyze">Analyze</span>
+                                                            <span class="badge rounded-pill bg-analyze-light border border-analyze text-analyze">Analyze</span>
                                                             @elseif($part->bloom_level == 'evaluate')
-                                                            <span class="badge rounded-pill bg-evaluate-light border border-evaluate color-evaluate">Evaluate</span>
+                                                            <span class="badge rounded-pill bg-evaluate-light border border-evaluate text-evaluate">Evaluate</span>
                                                             @else
-                                                            <span class="badge rounded-pill bg-create-light border border-create color-create">Create</span>
+                                                            <span class="badge rounded-pill bg-create-light border border-create text-create">Create</span>
                                                             @endif
                                                         </td>
                                                         <td class="text-center">
@@ -311,7 +311,7 @@
 {{-- DataTable Script --}}
 @if ($questionList->count())
 <script>
-    const table = new DataTable('#questionTable', {
+    const table = new DataTable('#questionLibTable', {
         paging: true,
         pageLength: 25,
         lengthMenu: [10, 25, 50, 100, 200],

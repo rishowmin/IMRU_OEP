@@ -195,7 +195,7 @@
                                                     @if($question->question_type === 'short_question' || $question->question_type === 'long_question')
                                                     <tr>
                                                         <th class="bg-primary-subtle text-center" width="15%">Evaluation</th>
-                                                        <th class="bg-primary-subtle text-center" width="85%">Correct Option</th>
+                                                        <th class="bg-primary-subtle text-center" width="85%">Correct Answer</th>
                                                     </tr>
                                                     @endif
                                                 </thead>

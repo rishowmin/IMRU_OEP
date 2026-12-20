@@ -159,11 +159,7 @@ class AcaQuestionLibraryController extends Controller
         ];
     }
 
-    private function questionFigureForUpdate(
-        QuestionLibraryFormRequest $request,
-        AcaQuestionLibrary $questionLib,
-        bool $structured
-    ): ?string {
+    private function questionFigureForUpdate(QuestionLibraryFormRequest $request, AcaQuestionLibrary $questionLib, bool $structured): ?string {
         if ($structured) {
             $this->deleteStoredFigure($questionLib->question_figure);
 
@@ -185,10 +181,7 @@ class AcaQuestionLibraryController extends Controller
         return $questionLib->question_figure;
     }
 
-    private function syncStructuredParts(
-        QuestionLibraryFormRequest $request,
-        AcaQuestionLibrary $questionLib
-    ): void {
+    private function syncStructuredParts(QuestionLibraryFormRequest $request, AcaQuestionLibrary $questionLib): void {
         $deletedIds = array_filter($request->input('deleted_parts', []));
         if ($deletedIds) {
             $questionLib->parts()->whereIn('id', $deletedIds)->get()->each(function ($part) {
@@ -224,11 +217,7 @@ class AcaQuestionLibraryController extends Controller
         }
     }
 
-    private function partFigureForUpdate(
-        QuestionLibraryFormRequest $request,
-        int $index,
-        ?AcaStructuredQuestion $part
-    ): ?string {
+    private function partFigureForUpdate(QuestionLibraryFormRequest $request, int $index, ?AcaStructuredQuestion $part): ?string {
         if ($request->hasFile("parts.$index.question_figure")) {
             $this->deleteStoredFigure($part?->question_figure);
 
