@@ -62,7 +62,6 @@
                                     <span class="part-chip chip-bloom" style="--c: var(--bloom-{{ $bloom }})">{{ $bloomText }}</span>
                                 </span>
                             </div>
-                            <span class="part-snippet"></span>
                             <div class="btn-group btn-group-sm" role="group" aria-label="Part actions">
                                 <button type="button" class="btn btn-outline-secondary part-up" title="Move up" aria-label="Move part up"><i class="bi bi-arrow-up"></i></button>
                                 <button type="button" class="btn btn-outline-secondary part-down" title="Move down" aria-label="Move part down"><i class="bi bi-arrow-down"></i></button>

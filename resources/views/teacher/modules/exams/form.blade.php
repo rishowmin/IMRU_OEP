@@ -42,201 +42,234 @@
 
 <section class="section">
 
-    <div class="row">
-        <div class="col-lg-12">
+    <form action="{{ isset($exam) ? route('teacher.exams.update', $exam->id) : route('teacher.exams.store') }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        @if(isset($exam))
+        @method('PUT')
+        @endif
+        @php
+        $isActive = old('is_active', isset($exam) ? $exam->is_active : 1);
+        @endphp
 
-            <div class="accordion mb-3" id="accordionAcademinCourses">
-                <div class="accordion-item">
-                    <h2 class="accordion-header" id="headingcourse">
-                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapsecourse" aria-expanded="true" aria-controls="collapsecourse">
-                            <h6 class="card-title p-0 m-0">
-                                <i class="bi bi-pencil-square"></i>
-                                {{ isset($exam) ? 'Edit' : 'Create' }} @yield('title2') Form
-                            </h6>
-                        </button>
-                    </h2>
-                    <div id="collapsecourse" class="accordion-collapse collapse show" aria-labelledby="headingcourse" data-bs-parent="#accordionAcademinCourses">
-                        <div class="accordion-body">
+        <div class="row g-3">
 
+            <div class="col-lg-4">
+                <div class="card mb-3 h-100">
+                    <div class="card-header d-flex align-items-center justify-content-between">
+                        <h6 class="card-title p-0 m-0">
+                            <i class="bi bi-sliders me-1"></i>
+                            Settings
+                        </h6>
 
-                            <form action="{{ isset($exam) ? route('teacher.exams.update', $exam->id) : route('teacher.exams.store') }}" method="POST" enctype="multipart/form-data">
-                                @csrf
-                                @if(isset($exam))
-                                @method('PUT')
-                                @endif
-                                @php
-                                $isActive = old('is_active', isset($exam) ? $exam->is_active : 1);
-                                @endphp
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="is_active" name="is_active" {{ $isActive ? 'checked' : '' }} onchange="updateLabelText(this)">
+                        </div>
+                    </div>
 
-                                {{-- Course ID --}}
-                                <div class="row align-items-baseline mb-2">
-                                    <label for="course_id" class="col-sm-3 col-form-label fw-bold"><small>Course Code & Title</small> <small class="text-danger">*</small></label>
-                                    <div class="col-sm-9">
-                                        <div class="input-group">
-                                            <span class="input-group-text" id="inputGroupPrepend" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="Code & title of the course"><i class="bi bi-info-circle"></i></span>
-                                            <select class="form-select @error('course_id') is-invalid @elseif(old('course_id', $exam->course_id ?? false)) is-valid @enderror" name="course_id" id="course_id" class="form-control">
-                                                <option selected disabled>Select Course</option>
-                                                @foreach($courseList as $course)
-                                                <option value="{{ $course->id }}" {{ old('course_id', $exam->course_id ?? '') == $course->id ? 'selected' : '' }}>
-                                                    [{{ $course->course_code }}] - {{ $course->course_title }}
-                                                </option>
-                                                @endforeach
-                                            </select>
-                                        </div>
+                    <div class="card-body">
 
-                                        <div class="d-flex align-items-center">
-                                            @error('course_id')
-                                            <div class="invalid-feedback d-block">
-                                                <i class="bi bi-exclamation-circle"></i>
-                                                {{ $message }}
-                                            </div>
-                                            @else
-                                                @if(old('course_id', $exam->course_id ?? false))
-                                                <div class="valid-feedback d-block">
-                                                    <i class="bi bi-check-circle"></i>
-                                                    Looks good!
-                                                </div>
-                                                @endif
-                                            @enderror
-                                        </div>
+                        <div class="row g-2">
+                            {{-- Exam Status --}}
+                            <div class="col-sm-12">
+                                <label for="exam_status" class="form-label fw-bold mb-1"><small>Exam Status</small> <small class="text-danger">*</small></label>
+                                <div class="input-group">
+                                    <select class="form-select @error('exam_status') is-invalid @elseif(old('exam_status', $exam->exam_status ?? false)) is-valid @enderror" name="exam_status" id="exam_status" class="form-control">
+                                        <option value="Draft" {{ old('exam_status', $exam->exam_status ?? '') == 'Draft' ? 'selected' : '' }}>Draft</option>
+                                        <option value="Published" {{ old('exam_status', $exam->exam_status ?? '') == 'Published' ? 'selected' : '' }}>Published</option>
+                                        <option value="Cancelled" {{ old('exam_status', $exam->exam_status ?? '') == 'Cancelled' ? 'selected' : '' }}>Cancelled</option>
+                                    </select>
+                                </div>
+
+                                <div class="d-flex align-items-center">
+                                    @error('exam_status')
+                                    <div class="invalid-feedback d-block">
+                                        <i class="bi bi-exclamation-circle"></i>
+                                        {{ $message }}
                                     </div>
-                                </div>
-
-                                {{-- Exam Type --}}
-                                <div class="row align-items-baseline mb-2">
-                                    <label for="exam_type" class="col-sm-3 col-form-label fw-bold"><small>Exam Type</small></label>
-                                    <div class="col-sm-9">
-                                        <div class="input-group">
-                                            <span class="input-group-text" id="inputGroupPrepend" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="Type of the exam. (e.g., Quiz, Class Test, Assignment, etc.)"><i class="bi bi-info-circle"></i></span>
-                                            <select class="form-select" id="exam_type" name="exam_type">
-                                                <option value="" disabled {{ old('exam_type', $exam->exam_type ?? '') == '' ? 'selected' : '' }}>Select Exam Type</option>
-                                                <option value="Quiz" {{ old('exam_type', $exam->exam_type ?? '') == 'Quiz' ? 'selected' : '' }}>Quiz</option>
-                                                <option value="Subjective" {{ old('exam_type', $exam->exam_type ?? '') == 'Subjective' ? 'selected' : '' }}>Subjective</option>
-                                            </select>
-                                        </div>
+                                    @else
+                                    @if(old('exam_status', $exam->exam_status ?? false))
+                                    <div class="valid-feedback d-block">
+                                        <i class="bi bi-check-circle"></i>
+                                        Looks good!
                                     </div>
+                                    @endif
+                                    @enderror
+                                </div>
+                            </div>
+
+                            {{-- Exam Date --}}
+                            <div class="col-sm-12">
+                                <label for="exam_date" class="form-label fw-bold mb-1"><small>Exam Date</small></label>
+                                <div class="input-group">
+                                    <input type="date" class="form-control" id="exam_date" name="exam_date" value="{{ old('exam_date', isset($exam) ? $exam->exam_date?->format('Y-m-d') : now()->addDay()->format('Y-m-d')) }}">
+                                </div>
+                            </div>
+
+                            {{-- Start Time & End Time --}}
+                            <div class="col-sm-12">
+                                <label for="start_time" class="form-label fw-bold mb-1"><small>Start & End Time</small></label>
+                                <div class="input-group">
+                                    <input type="time" class="form-control" id="start_time" name="start_time" value="{{ old('start_time', isset($exam) ? $exam->start_time?->format('H:i') : '10:00') }}">
+
+                                    <input type="time" class="form-control" id="end_time" name="end_time" value="{{ old('end_time', isset($exam) ? $exam->end_time?->format('H:i') : '13:00') }}">
+                                </div>
+                            </div>
+
+                            {{-- Duration --}}
+                            <div class="col-sm-12">
+                                <label for="exam_duration_min" class="form-label fw-bold mb-1"><small>Duration</small></label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="exam_duration_min" name="exam_duration_min" placeholder="Duration" value="{{ old('exam_duration_min', isset($exam) ? $exam->exam_duration_min : '180') }}">
+                                    <span class="input-group-text bg-theme-light border-theme" id="exam_duration_min"><small>Minutes</small></span>
+                                </div>
+                            </div>
+
+                            {{-- Total Questions --}}
+                            <div class="col-sm-12">
+                                <label for="total_questions" class="form-label fw-bold mb-1"><small>Total Questions</small></label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="total_questions" name="total_questions" placeholder="e.g. 10" value="{{ old('total_questions', $exam->total_questions ?? '') }}">
+                                </div>
+                            </div>
+
+                            {{-- Total Marks --}}
+                            <div class="col-sm-6">
+                                <label for="total_marks" class="form-label fw-bold mb-1"><small>Total Marks</small></label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="total_marks" name="total_marks" placeholder="e.g. 100" value="{{ old('total_marks', $exam->total_marks ?? '') }}">
+                                </div>
+                            </div>
+
+                            {{-- Passing Marks --}}
+                            <div class="col-sm-6">
+                                <label for="passing_marks" class="form-label fw-bold mb-1"><small>Passing Marks</small></label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="passing_marks" name="passing_marks" placeholder="e.g. 40" value="{{ old('passing_marks', $exam->passing_marks ?? '') }}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="card mb-0 h-100">
+                    <div class="card-header d-flex align-items-center justify-content-between">
+                        <h6 class="card-title p-0 m-0">
+                            <i class="bi bi-journal-text me-1"></i>
+                            {{-- {{ isset($exam) ? 'Edit' : 'Create' }} @yield('title2') Form --}}
+                            Exam Details
+                        </h6>
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="row g-2">
+                            {{-- Course ID --}}
+                            <div class="col-sm-6">
+                                <label for="course_id" class="form-label fw-bold mb-1"><small>Course Title</small> <small class="text-danger">*</small></label>
+                                <div class="input-group">
+                                    <select class="form-select @error('course_id') is-invalid @elseif(old('course_id', $exam->course_id ?? false)) is-valid @enderror" name="course_id" id="course_id" class="form-control">
+                                        <option selected disabled>Select Course</option>
+                                        @foreach($courseList as $course)
+                                        <option value="{{ $course->id }}" {{ old('course_id', $exam->course_id ?? '') == $course->id ? 'selected' : '' }}>
+                                            [{{ $course->course_code }}] - {{ $course->course_title }}
+                                        </option>
+                                        @endforeach
+                                    </select>
                                 </div>
 
-                                {{-- Exam Title & Code --}}
-                                <div class="row align-items-baseline mb-2">
-                                    <label for="exam_title" class="col-sm-3 col-form-label fw-bold"><small>Exam Title & Code</small></label>
-                                    <div class="col-sm-9">
-                                        <div class="input-group">
-                                            <span class="input-group-text" id="inputGroupPrepend" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="Code & title of the exam"><i class="bi bi-info-circle"></i></span>
-                                            <input type="text" class="form-control" id="exam_title" name="exam_title" placeholder="Exam Title" value="{{ old('exam_title', $exam->exam_title ?? '') }}">
-
-                                            <input type="text" class="form-control" id="exam_code" name="exam_code" placeholder="Exam Code" value="{{ old('exam_code', $exam->exam_code ?? '') }}">
-                                        </div>
+                                <div class="d-flex align-items-center">
+                                    @error('course_id')
+                                    <div class="invalid-feedback d-block">
+                                        <i class="bi bi-exclamation-circle"></i>
+                                        {{ $message }}
                                     </div>
-                                </div>
-
-                                {{-- Exam Date --}}
-                                <div class="row align-items-baseline mb-2">
-                                    <label for="exam_date" class="col-sm-3 col-form-label fw-bold"><small>Exam Date</small></label>
-                                    <div class="col-sm-9">
-                                        <div class="input-group">
-                                            <span class="input-group-text" id="inputGroupPrepend"><i class="bi bi-info-circle"></i></span>
-                                            <input type="date" class="form-control" id="exam_date" name="exam_date" placeholder="Exam Date" value="{{ old('exam_date', isset($exam) ? ($exam->exam_date ? $exam->exam_date->format('Y-m-d') : '') : '') }}">
-                                        </div>
+                                    @else
+                                    @if(old('course_id', $exam->course_id ?? false))
+                                    <div class="valid-feedback d-block">
+                                        <i class="bi bi-check-circle"></i>
+                                        Looks good!
                                     </div>
+                                    @endif
+                                    @enderror
                                 </div>
+                            </div>
 
-                                {{-- Start Time & End Time --}}
-                                <div class="row align-items-baseline mb-2">
-                                    <label for="start_time" class="col-sm-3 col-form-label fw-bold"><small>Start & End Time</small></label>
-                                    <div class="col-sm-9">
-                                        <div class="input-group">
-                                            <span class="input-group-text" id="inputGroupPrepend"><i class="bi bi-info-circle"></i></span>
-                                            <input type="time" class="form-control" id="start_time" name="start_time" placeholder="Start Time" value="{{ old('start_time', isset($exam) ? ($exam->start_time ? $exam->start_time->format('H:i') : '') : '') }}">
-
-                                            <input type="time" class="form-control" id="end_time" name="end_time" placeholder="End Time" value="{{ old('end_time', isset($exam) ? ($exam->end_time ? $exam->end_time->format('H:i') : '') : '') }}">
-                                        </div>
-                                    </div>
+                            {{-- Exam Type --}}
+                            <div class="col-sm-6">
+                                <label for="exam_type" class="form-label fw-bold mb-1"><small>Exam Type</small></label>
+                                <div class="input-group">
+                                    <select class="form-select" id="exam_type" name="exam_type">
+                                        <option value="" disabled {{ old('exam_type', $exam->exam_type ?? '') == '' ? 'selected' : '' }}>Select Exam Type</option>
+                                        <option value="Quiz" {{ old('exam_type', $exam->exam_type ?? '') == 'Quiz' ? 'selected' : '' }}>Quiz</option>
+                                        <option value="Midterm Examination" {{ old('exam_type', $exam->exam_type ?? '') == 'Midterm Examination' ? 'selected' : '' }}>Midterm Examination</option>
+                                        <option value="Final Examination" {{ old('exam_type', $exam->exam_type ?? '') == 'Final Examination' ? 'selected' : '' }}>Final Examination</option>
+                                        <option value="Class Test" {{ old('exam_type', $exam->exam_type ?? '') == 'Class Test' ? 'selected' : '' }}>Class Test</option>
+                                        <option value="Assignment" {{ old('exam_type', $exam->exam_type ?? '') == 'Assignment' ? 'selected' : '' }}>Assignment</option>
+                                        <option value="Practical Examination" {{ old('exam_type', $exam->exam_type ?? '') == 'Practical Examination' ? 'selected' : '' }}>Practical Examination</option>
+                                        <option value="Viva Examination" {{ old('exam_type', $exam->exam_type ?? '') == 'Viva Examination' ? 'selected' : '' }}>Viva Examination</option>
+                                        <option value="Mock Test" {{ old('exam_type', $exam->exam_type ?? '') == 'Mock Test' ? 'selected' : '' }}>Mock Test</option>
+                                        <option value="Admission Test" {{ old('exam_type', $exam->exam_type ?? '') == 'Admission Test' ? 'selected' : '' }}>Admission Test</option>
+                                        <option value="Recruitment Test" {{ old('exam_type', $exam->exam_type ?? '') == 'Recruitment Test' ? 'selected' : '' }}>Recruitment Test</option>
+                                        <option value="Assessment Test" {{ old('exam_type', $exam->exam_type ?? '') == 'Assessment Test' ? 'selected' : '' }}>Assessment Test</option>
+                                        <option value="Model Test" {{ old('exam_type', $exam->exam_type ?? '') == 'Model Test' ? 'selected' : '' }}>Model Test</option>
+                                    </select>
                                 </div>
+                            </div>
 
-                                {{-- Duration (Minutes) --}}
-                                <div class="row align-items-baseline mb-2">
-                                    <label for="exam_duration_min" class="col-sm-3 col-form-label fw-bold"><small>Duration (Minutes)</small></label>
-                                    <div class="col-sm-9">
-                                        <div class="input-group">
-                                            <span class="input-group-text" id="inputGroupPrepend"><i class="bi bi-info-circle"></i></span>
-                                            <input type="number" class="form-control" id="exam_duration_min" name="exam_duration_min" placeholder="Duration (Minutes)" value="{{ old('exam_duration_min', isset($exam) ? $exam->exam_duration_min : '') }}">
-                                        </div>
-                                    </div>
+                            {{-- Exam Title --}}
+                            <div class="col-sm-8">
+                                <label for="exam_title" class="form-label fw-bold mb-1"><small>Exam Title</small></label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="exam_title" name="exam_title" placeholder="e.g. 2nd Trimester Final Examination" value="{{ old('exam_title', $exam->exam_title ?? '') }}">
                                 </div>
+                            </div>
 
-                                {{-- Marks --}}
-                                <div class="row align-items-baseline mb-2">
-                                    <label for="total_marks" class="col-sm-3 col-form-label fw-bold"><small>Marks</small></label>
-                                    <div class="col-sm-9">
-                                        <div class="input-group">
-                                            <span class="input-group-text" id="inputGroupPrepend"><i class="bi bi-info-circle"></i></span>
-                                            <input type="number" class="form-control" id="total_marks" name="total_marks" placeholder="Total Marks" value="{{ old('total_marks', $exam->total_marks ?? '') }}">
-
-                                            <input type="number" class="form-control" id="passing_marks" name="passing_marks" placeholder="Passing Marks" value="{{ old('passing_marks', $exam->passing_marks ?? '') }}">
-                                        </div>
-                                    </div>
+                            {{-- Exam Code --}}
+                            <div class="col-sm-4">
+                                <label for="exam_code" class="form-label fw-bold mb-1"><small>Exam Code</small></label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="exam_code" name="exam_code" placeholder="e.g. 2TFE-001" value="{{ old('exam_code', $exam->exam_code ?? '') }}">
                                 </div>
+                            </div>
 
-                                {{-- Total Questions --}}
-                                <div class="row align-items-baseline mb-2">
-                                    <label for="total_questions" class="col-sm-3 col-form-label fw-bold"><small>Total Questions</small></label>
-                                    <div class="col-sm-9">
-                                        <div class="input-group">
-                                            <span class="input-group-text" id="inputGroupPrepend"><i class="bi bi-info-circle"></i></span>
-                                            <input type="number" class="form-control" id="total_questions" name="total_questions" placeholder="Total Questions" value="{{ old('total_questions', $exam->total_questions ?? '') }}">
-                                        </div>
-                                    </div>
+                            {{-- Semester --}}
+                            <div class="col-sm-12">
+                                <label for="semester" class="form-label fw-bold mb-1"><small>Semester</small></label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="semester" name="semester" placeholder="e.g. Spring 2026" value="{{ old('semester', $exam->semester ?? '') }}">
                                 </div>
+                            </div>
 
-                                {{-- Comments --}}
-                                <div class="row align-items-baseline mb-2">
-                                    <label for="comments" class="col-sm-3 col-form-label fw-bold"><small>Comments</small></label>
-                                    <div class="col-sm-9">
-                                        <div class="input-group">
-                                            <span class="input-group-text" id="inputGroupPrepend"><i class="bi bi-info-circle"></i></span>
-                                            <textarea class="form-control" id="comments" name="comments" placeholder="Comments" rows="3">{{ old('comments', $exam->comments ?? '') }}</textarea>
-                                        </div>
-                                    </div>
+                            {{-- Comments --}}
+                            <div class="col-sm-12">
+                                <label for="comments" class="form-label fw-bold mb-1"><small>Comments</small></label>
+                                <div class="input-group">
+                                    <textarea class="form-control" id="comments" name="comments" placeholder="e.g. Additional notes or instructions about this exam" rows="5">{{ old('comments', $exam->comments ?? '') }}</textarea>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
 
-                                {{-- Status --}}
-                                <div class="row align-items-baseline mb-2">
-                                    <label for="is_active" class="col-sm-3 col-form-label fw-bold"><small>Status</small></label>
-                                    <div class="col-sm-9">
-                                        <div class="input-group">
-                                            <div class="form-check form-switch">
-                                                <input class="form-check-input" type="checkbox" id="is_active" name="is_active" {{ $isActive ? 'checked' : '' }} onchange="updateLabelText(this)">
-                                                <label class="form-check-label ms-2" for="is_active" id="isActiveLabel">
-                                                    <span class="badge {{ $isActive ? 'bg-success' : 'bg-danger' }}">
-                                                        <i class="bi {{ $isActive ? 'bi-check-square' : 'bi-x-square' }} me-1"></i>
-                                                        {{ $isActive ? 'Active' : 'Deactive' }}
-                                                    </span>
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="row d-flex align-items-center justify-content-center mt-4">
-                                    <button type="reset" class="btn btn-danger w-25 me-1">
-                                        <i class="bi bi-arrow-clockwise"></i>
-                                        <span class="ms-1">Reset</span>
-                                    </button>
-                                    <button type="submit" class="btn btn-outline-success w-25 ms-1">
-                                        <i class="bi bi-floppy"></i>
-                                        <span class="ms-1">{{ isset($exam) ? 'Update' : 'Save' }}</span>
-                                    </button>
-                                </div>
-                            </form>
-
+                    <div class="card-footer">
+                        <div class="row d-flex align-items-center justify-content-end">
+                            <button type="reset" class="btn btn-danger w-25 me-1">
+                                <i class="bi bi-arrow-clockwise"></i>
+                                <span class="ms-1">Reset</span>
+                            </button>
+                            <button type="submit" class="btn btn-outline-success w-25 ms-1">
+                                <i class="bi bi-floppy"></i>
+                                <span class="ms-1">{{ isset($exam) ? 'Update' : 'Save' }}</span>
+                            </button>
                         </div>
                     </div>
                 </div>
             </div>
 
         </div>
-    </div>
+
+    </form>
 
 </section>
 

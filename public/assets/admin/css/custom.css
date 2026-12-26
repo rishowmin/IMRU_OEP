@@ -1730,3 +1730,28 @@ div.dt-container div.dt-layout-row div.dt-layout-cell.dt-layout-end {
     height: 18px;
     border-radius: 2px;
 }
+
+
+
+
+
+
+
+
+.question-collapse i {
+    display: inline-block;
+    transition: transform .2s ease;
+}
+
+.question-collapse.collapsed i {
+    transform: rotate(180deg);
+}
+
+
+
+
+
+
+.bg-theme-light {
+    background-color: rgb(19, 65, 94, 0.20);
+}

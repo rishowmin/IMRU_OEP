@@ -19,6 +19,8 @@ return new class extends Migration
             $table->string('exam_title')->nullable();
             $table->string('exam_code')->unique()->nullable();
             $table->string('exam_type')->nullable();
+            $table->string('exam_status')->default('Draft')->comment('Draft, Published, Cancelled');
+            $table->string('semester')->nullable();
             $table->dateTime('exam_date')->nullable();
             $table->time('start_time')->nullable();
             $table->time('end_time')->nullable();

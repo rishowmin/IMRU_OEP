@@ -383,7 +383,6 @@
                 const $p = $(this).closest('.part');
                 $p.toggleClass('is-collapsed');
                 $(this).attr('aria-expanded', String(!$p.hasClass('is-collapsed')));
-                setSnippet($p);
             })
             // Delete asks for a second click so a part is not lost by accident
             .on('click', '.part-delete', function() {

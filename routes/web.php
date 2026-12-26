@@ -171,8 +171,10 @@ Route::prefix('admin')->middleware('auth:admin')->group(function () {
             Route::get('/question-paper/id={exam}', 'questionPaper')->name('admin.academic.exams.questionPaper');
             Route::post('/question-paper/id={exam}/store', 'storeQuestion')->name('admin.academic.exams.questionPaper.store');
             Route::post('/id={exam}/question-paper/library', 'storeFromLibrary')->name('admin.academic.exams.questionPaper.library');
+            Route::get('/question-paper/id={exam}/preview', 'previewQuestionPaper')->name('admin.academic.exams.questionPaper.preview');
             Route::put('/question-paper/id={exam}/question/update/id={question}', 'updateQuestion')->name('admin.academic.exams.questionPaper.update');
             Route::delete('/question-paper/id={exam}/question/id={question}', 'destroyQuestion')->name('admin.academic.exams.questionPaper.destroy');
+            Route::put('/question-paper/id={exam}/reorder', 'reorderQuestions')->name('admin.academic.exams.questionPaper.reorder');
 
             Route::get('/settings/id={exam}', 'examSettings')->name('admin.academic.exams.settings');
             Route::put('/settings/id={exam}', 'updateExamSettings')->name('admin.academic.exams.settings.update');
@@ -327,6 +329,8 @@ Route::prefix('teacher')->middleware('auth:teacher')->group(function () {
         Route::post('/id={exam}/question-paper/library', 'storeFromLibrary')->name('teacher.exams.questionPaper.library');
         Route::put('/question-paper/id={exam}/question/update/id={question}', 'updateQuestion')->name('teacher.exams.questionPaper.update');
         Route::delete('/question-paper/id={exam}/question/id={question}', 'destroyQuestion')->name('teacher.exams.questionPaper.destroy');
+        Route::get('/question-paper/id={exam}/preview', 'previewQuestionPaper')->name('teacher.exams.questionPaper.preview');
+        Route::put('/question-paper/id={exam}/reorder', 'reorderQuestions')->name('teacher.exams.questionPaper.reorder');
 
         Route::get('/settings/id={exam}', 'examSettings')->name('teacher.exams.settings');
         Route::put('/settings/id={exam}', 'updateExamSettings')->name('teacher.exams.settings.update');

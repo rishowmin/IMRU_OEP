@@ -52,7 +52,7 @@
     $difficultyLevels = ['easy' => 'Easy', 'medium' => 'Medium', 'hard' => 'Hard'];
 
     $fmt  = fn ($m) => rtrim(rtrim(number_format((float) $m, 2, '.', ''), '0'), '.') ?: '0';
-    $when = fn ($v, $format) => $v ? \Carbon\Carbon::parse($v)->format($format) : '—';
+    // $when = fn ($v, $format) => $v ? \Carbon\Carbon::parse($v)->format($format) : '—';
     // Soft "subtle" pill in any Bootstrap colour
     $pill = fn ($c, $extra = '') => "badge rounded-pill bg-$c-light text-$c border border-$c $extra";
 
@@ -87,7 +87,17 @@
         ['Subjective', $writtenCount],
         ['Structured', $structuredCount],
     ];
-@endphp
+
+    $duration = (int) $exam->exam_duration_min;
+    $hours    = intdiv($duration, 60);
+    $mins     = $duration % 60;
+
+    $durationText = collect([
+        $hours ? $hours . ' ' . Str::plural('hour', $hours) : null,
+        $mins ? $mins . ' ' . Str::plural('min', $mins) : null,
+    ])->filter()->implode(' ') ?: 'N/A';
+
+    @endphp
 
     <div class="row g-3">
 
@@ -97,48 +107,55 @@
             {{-- Exam details --}}
             <div class="card border shadow-sm mb-3 overflow-hidden">
                 <div class="card-body bg-theme-gradient">
-                    <div class="d-flex align-items-baseline justify-between">
-                        <div>
-                            <h5 class="text-light fw-bold mb-0">{{ $exam->exam_title }}</h5>
-                            <span class="badge bg-theme font-monospace">{{ $exam->exam_code }}</span>
+                    <div>
+                        <h5 class="text-light fw-bold mb-1 text-truncate"><span>{{ $exam->exam_title }}</span></h5>
+
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span class="badge bg-theme font-monospace">{{ $exam->exam_code ?? 'N/A' }}</span>
+
+                            @php
+                            $examStatus = $exam->exam_status ?? 'N/A';
+
+                            [$badgeClass] = match ($examStatus) {
+                            'Draft'     => ['bg-warning text-dark'],
+                            'Published' => ['bg-success'],
+                            'Cancelled' => ['bg-danger'],
+                            default => ['bg-secondary'],
+                            };
+                            @endphp
+                            <span class="badge {{ $badgeClass }} font-monospace">{{ $examStatus }}</span>
                         </div>
-                    </div>
 
-                    <div class="d-flex align-items-center justify-content-between small mt-1">
-                        <small class="text-light">
-                            <i class="bi bi-clock-history me-1"></i>Created {{ $exam->created_at?->diffForHumans() ?? '—' }}
-                        </small>
-
-                        <button class="btn btn-sm btn-success" title="Download Question Paper as PDF">
-                            <i class="bi bi-file-earmark-pdf"></i>
-                        </button>
+                        <div class="text-light small">
+                            <small><i class="bi bi-clock-history me-1"></i>Created {{ $exam->created_at?->diffForHumans() ?? '—' }}</small>
+                        </div>
                     </div>
                 </div>
 
                 <ul class="list-group list-group-flush small">
                     <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
-                        <span class="text-body-secondary"><i class="bi bi-book me-2"></i>Course</span>
-                        <span class="fw-semibold text-end">{{ $exam->course?->course_title ?? '—' }}</span>
+                        <span class="text-body-secondary w-50"><i class="bi bi-book me-2"></i>Course</span>
+                        <span class="fw-semibold text-end text-truncate">{{ $exam->course?->course_title ?? 'N/A' }}</span>
                     </li>
                     <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
                         <span class="text-body-secondary"><i class="bi bi-book me-2"></i>Course Code</span>
-                        <span class="fw-semibold text-end">{{ $exam->course?->course_code ?? '—' }}</span>
+                        <span class="fw-semibold text-end">{{ $exam->course?->course_code ?? 'N/A' }}</span>
                     </li>
                     <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
                         <span class="text-body-secondary"><i class="bi bi-calendar2-event me-2"></i>Date</span>
-                        <span class="fw-semibold">{{ $when($exam->exam_date, 'd M Y') }}</span>
+                        <span class="fw-semibold">{{ $exam->exam_date?->format('d M Y') ?? 'N/A' }}</span>
                     </li>
                     <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
                         <span class="text-body-secondary"><i class="bi bi-clock me-2"></i>Start time</span>
-                        <span class="fw-semibold">{{ $when($exam->start_time, 'h:i A') }}</span>
+                        <span class="fw-semibold">{{ $exam->start_time?->format('h:i A') ?? 'N/A' }}</span>
                     </li>
                     <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
                         <span class="text-body-secondary"><i class="bi bi-stopwatch me-2"></i>Duration</span>
-                        <span class="fw-semibold">{{ $exam->exam_duration_min }} mins</span>
+                        <span class="fw-semibold">{{ $durationText }}</span>
                     </li>
                     <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
-                        <span class="text-body-secondary"><i class="bi bi-trophy me-2"></i>Total marks</span>
-                        <span class="fw-semibold">{{ $exam->total_marks }}</span>
+                        <span class="text-body-secondary"><i class="bi bi-award me-2"></i>Total marks</span>
+                        <span class="fw-semibold">{{ $exam->total_marks ?? 'N/A' }}</span>
                     </li>
                 </ul>
 
@@ -230,11 +247,11 @@
                         </h6>
                     </div>
                     <div class="card-header-right">
-                        <button class="btn btn-sm btn-outline-theme" title="Download Question Paper as PDF">
+                        <button type="button" id="selectAllQuestions" class="btn btn-sm btn-outline-theme" title="Select or clear all questions">
                             <i class="bi bi-check-square me-1"></i>
-                            Select All
+                            <span class="select-all-label">Select All</span>
                         </button>
-                        <button class="btn btn-sm btn-success" title="Download Question Paper as PDF">
+                        <button type="button" class="btn btn-sm btn-success openQuestionPaperPreviewBtn" title="Preview Question Paper">
                             <i class="bi bi-file-earmark-pdf me-1"></i>
                             Download
                         </button>
@@ -247,7 +264,7 @@
                     <div class="question-list-div">
 
                         @if ($allQuestions->count() > 0)
-                        <div class="d-flex flex-column gap-3">
+                        <div class="d-flex flex-column gap-3" id="questionList">
 
                             @foreach ($allQuestions as $question)
                             @php
@@ -270,7 +287,7 @@
                             ])->values();
                             @endphp
 
-                            <div class="card border shadow-sm overflow-hidden mb-0">
+                            <div class="card border shadow-sm overflow-hidden mb-0 question-card" data-id="{{ $question->id }}">
 
                                 {{-- Header --}}
                                 @if($question->question_type === 'structured_question')
@@ -279,7 +296,7 @@
                                 <div class="card-header bg-body-tertiary d-flex flex-wrap align-items-center gap-2 py-2">
                                     <div class="selection-check">
                                         <div class="form-check">
-                                            <input class="form-check-input q-selector" type="checkbox" id="q_selector">
+                                            <input class="form-check-input q-selector" type="checkbox" name="selected_questions[]" value="{{ $question->id }}" id="q_selector_{{ $question->id }}" aria-label="Select question {{ $question->id }}">
                                         </div>
                                     </div>
 
@@ -294,114 +311,124 @@
                                     </span>
 
                                     <div class="ms-auto d-flex gap-1">
-                                        <a href="javascript:void(0)" class="btn btn-sm btn-outline-warning bg-warning-light border-warning editQuestionBtn" data-id="{{ $question->id }}" data-exam_id="{{ $exam->id }}" data-question_type="{{ $question->question_type }}" data-question_text="{{ $question->question_text }}" data-difficulty_level="{{ $question->difficulty_level }}" data-bloom_level="{{ $question->bloom_level }}" data-marks="{{ $question->marks }}" data-evaluation_type="{{ $question->evaluation_type }}" data-option_a="{{ $question->option_a }}" data-option_b="{{ $question->option_b }}" data-option_c="{{ $question->option_c }}" data-option_d="{{ $question->option_d }}" data-correct_answer="{{ $question->correct_answer }}" data-question_order="{{ $question->question_order }}" data-question_figure="{{ $question->question_figure ? asset('assets/storage/question_figure/' . $question->question_figure) : '' }}" data-question_figure_name="{{ $question->question_figure }}" data-is_active="{{ $question->is_active ? 1 : 0 }}" data-parts-id="question-parts-{{ $question->id }}" data-bs-toggle="modal" data-bs-target="#addCustomQuestionModal" title="Edit" aria-label="Edit question">
-                                            <i class="bi bi-pencil-square"></i>
-                                        </a>
-                                        <a href="javascript:void(0)" class="btn btn-sm btn-outline-danger bg-danger-light border-danger deleteBtn" data-id="{{ $question->id }}" data-exam="{{ $exam->id }}" data-bs-toggle="modal" data-bs-target="#delete_modal" title="Delete" aria-label="Delete question">
-                                            <i class="bi bi-trash"></i>
-                                        </a>
+                                        <div class="btn-group btn-group-sm" role="group" aria-label="Part actions">
+                                            <a href="javascript:void(0)" class="btn btn-sm btn-outline-warning bg-warning-light border-warning editQuestionBtn" data-id="{{ $question->id }}" data-exam_id="{{ $exam->id }}" data-question_type="{{ $question->question_type }}" data-question_text="{{ $question->question_text }}" data-difficulty_level="{{ $question->difficulty_level }}" data-bloom_level="{{ $question->bloom_level }}" data-marks="{{ $question->marks }}" data-evaluation_type="{{ $question->evaluation_type }}" data-option_a="{{ $question->option_a }}" data-option_b="{{ $question->option_b }}" data-option_c="{{ $question->option_c }}" data-option_d="{{ $question->option_d }}" data-correct_answer="{{ $question->correct_answer }}" data-question_order="{{ $question->question_order }}" data-question_figure="{{ $question->question_figure ? asset('assets/storage/question_figure/' . $question->question_figure) : '' }}" data-question_figure_name="{{ $question->question_figure }}" data-is_active="{{ $question->is_active ? 1 : 0 }}" data-parts-id="question-parts-{{ $question->id }}" data-parts="{{ $question->question_type === 'structured_question' ? json_encode($structuredParts->all(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) : '[]' }}" data-bs-toggle="modal" data-bs-target="#addCustomQuestionModal" title="Edit" aria-label="Edit question">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+                                            <a href="javascript:void(0)" class="btn btn-sm btn-outline-danger bg-danger-light border-danger deleteBtn" data-id="{{ $question->id }}" data-exam="{{ $exam->id }}" data-bs-toggle="modal" data-bs-target="#delete_modal" title="Delete" aria-label="Delete question">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary question-up" title="Move up" aria-label="Move question up"><i class="bi bi-arrow-up"></i></button>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary question-down" title="Move down" aria-label="Move question down"><i class="bi bi-arrow-down"></i></button>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary bg-secondary-light border-secondary question-collapse" data-bs-toggle="collapse" data-bs-target="#question-body-{{ $question->id }}" aria-controls="question-body-{{ $question->id }}" aria-expanded="true" title="Collapse or expand" aria-label="Collapse or expand question">
+                                                <i class="bi bi-chevron-up"></i>
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
 
                                 {{-- Body --}}
-                                <div class="row g-0">
+                                <div class="collapse show" id="question-body-{{ $question->id }}">
+                                    <div class="row g-0">
 
-                                    {{-- Meta rail --}}
-                                    <div class="col-12 col-md-3 bg-body-tertiary position-relative p-3">
-                                        <div class="d-flex flex-row flex-md-column flex-wrap gap-2">
-                                            <div class="flex-fill small">
-                                                <div class="small text-uppercase text-body-secondary fw-bold">Type</div>
-                                                <span class="{{ $pill('primary', 'w-100') }}"><i class="bi {{ $typeIcon }} me-1"></i>{{ $typeLabel }}</span>
-                                            </div>
-                                            <div class="flex-fill small">
-                                                <div class="small text-uppercase text-body-secondary fw-bold">Difficulty</div>
-                                                <span class="{{ $pill($diff, 'w-100') }}">{{ ucfirst($question->difficulty_level) }}</span>
-                                            </div>
-                                            <div class="flex-fill small">
-                                                <div class="small text-uppercase text-body-secondary fw-bold">Bloom</div>
-                                                <span class="{{ $pill($bloomColor, 'w-100') }}">{{ $bloomLabel }}</span>
-                                            </div>
-                                        </div>
-
-                                        {{-- Phones: line under the rail --}}
-                                        <span class="position-absolute bottom-0 start-0 w-100 border-bottom d-md-none"></span>
-                                        {{-- md and up: line on the right of the rail --}}
-                                        <span class="position-absolute top-0 end-0 h-100 border-end d-none d-md-block"></span>
-                                    </div>
-
-                                    {{-- Content --}}
-                                    <div class="col-12 col-md-9 p-3">
-                                        <p class="fw-semibold fs-6 mb-0">{!! nl2br(e($question->question_text)) !!}</p>
-
-                                        @if($question->question_figure)
-                                        <div class="ratio ratio-16x9 w-75 mx-auto mt-3 border rounded bg-body-tertiary">
-                                            <img src="{{ asset('assets/storage/question_figure/' . $question->question_figure) }}" alt="Question figure" class="object-fit-contain p-2">
-                                        </div>
-                                        @endif
-
-                                        @if($isMcq)
-                                        <div class="row g-2 mt-1">
-                                            @foreach($options as $letter => $option)
-                                            @if($option)
-                                            <div class="col-12 col-md-6">
-                                                <div class="d-flex align-items-baseline gap-2 rounded border border-theme px-3 py-2 bg-body-tertiary small h-100">
-                                                    <span class="badge text-light bg-theme">{{ $letter }}</span>
-                                                    <span class="flex-grow-1">{{ $option }}</span>
+                                        {{-- Meta rail --}}
+                                        <div class="col-12 col-md-3 bg-body-tertiary position-relative p-3">
+                                            <div class="d-flex flex-row flex-md-column flex-wrap gap-2">
+                                                <div class="flex-fill small">
+                                                    <div class="small text-uppercase text-body-secondary fw-bold">Type</div>
+                                                    <span class="{{ $pill('primary', 'w-100') }}"><i class="bi {{ $typeIcon }} me-1"></i>{{ $typeLabel }}</span>
                                                 </div>
+                                                <div class="flex-fill small">
+                                                    <div class="small text-uppercase text-body-secondary fw-bold">Difficulty</div>
+                                                    <span class="{{ $pill($diff, 'w-100') }}">{{ ucfirst($question->difficulty_level) }}</span>
+                                                </div>
+                                                <div class="flex-fill small">
+                                                    <div class="small text-uppercase text-body-secondary fw-bold">Bloom</div>
+                                                    <span class="{{ $pill($bloomColor, 'w-100') }}">{{ $bloomLabel }}</span>
+                                                </div>
+                                            </div>
+
+                                            {{-- Phones: line under the rail --}}
+                                            <span class="position-absolute bottom-0 start-0 w-100 border-bottom d-md-none"></span>
+                                            {{-- md and up: line on the right of the rail --}}
+                                            <span class="position-absolute top-0 end-0 h-100 border-end d-none d-md-block"></span>
+                                        </div>
+
+                                        {{-- Content --}}
+                                        <div class="col-12 col-md-9 p-3">
+                                            <p class="fw-semibold fs-6 mb-0">{!! nl2br(e($question->question_text)) !!}</p>
+
+                                            @if($question->question_figure)
+                                            <div class="ratio ratio-16x9 w-75 mx-auto mt-3 border rounded bg-body-tertiary">
+                                                <img src="{{ asset('assets/storage/question_figure/' . $question->question_figure) }}" alt="Question figure" class="object-fit-contain p-2">
                                             </div>
                                             @endif
+
+                                            @if($isMcq)
+                                            <div class="row g-2 mt-1">
+                                                @foreach($options as $letter => $option)
+                                                @if($option)
+                                                <div class="col-12 col-md-6">
+                                                    <div class="d-flex align-items-baseline gap-2 rounded border border-theme px-3 py-2 bg-body-tertiary small h-100">
+                                                        <span class="badge text-light bg-theme">{{ $letter }}</span>
+                                                        <span class="flex-grow-1">{{ $option }}</span>
+                                                    </div>
+                                                </div>
+                                                @endif
+                                                @endforeach
+                                            </div>
+                                            @endif
+
+                                            {{-- Structured parts --}}
+                                            @if($question->question_type === 'structured_question' && $question->parts->count())
+                                            @php
+                                            $partsTotal = (float) $question->parts->sum('marks');
+                                            $partsMatch = abs($partsTotal - $marks) < 0.001;
+                                            @endphp
+
+                                            @foreach($question->parts as $partIndex => $part)
+                                            @php
+                                            $pd = $difficultyColors[$part->difficulty_level] ?? null;
+                                            $pb = $part->bloom_level;
+                                            $pm = (float) $part->marks;
+                                            @endphp
+
+                                            <div class="card border shadow-sm overflow-hidden mt-2 mb-0">
+
+                                                {{-- Part Header --}}
+                                                <div class="card-header bg-body-tertiary d-flex flex-wrap align-items-center gap-1 py-2">
+                                                    <div class="part-question-serial">{{ chr(97 + $partIndex) }}</div>
+
+                                                    @if($pd || $pb)
+                                                    @if($pd)<span class="{{ $pill($pd) }}">{{ ucfirst($part->difficulty_level) }}</span>@endif
+                                                    @if($pb)<span class="{{ $pill($bloomColors[$pb] ?? 'secondary') }}">{{ $bloomMap[$pb] ?? ucfirst($pb) }}</span>@endif
+                                                    @endif
+
+                                                    <div class="ms-auto d-flex gap-1">
+                                                        <span class="badge rounded-pill bg-secondary-light border border-theme text-theme">
+                                                            {{ $fmt($pm) }} mark{{ $pm != 1 ? 's' : '' }}
+                                                        </span>
+                                                    </div>
+                                                </div>
+
+                                                <div class="card-body py-2">
+                                                    <p class="fw-medium mb-0">{!! nl2br(e($part->question_text)) !!}</p>
+
+                                                    @if($part->question_figure)
+                                                    <div class="ratio ratio-16x9 w-75 mx-auto mt-3 border rounded bg-body-tertiary">
+                                                        <img src="{{ asset('assets/storage/question_figure/' . $part->question_figure) }}" alt="Figure for part {{ chr(97 + $partIndex) }}" class="object-fit-contain p-2">
+                                                    </div>
+                                                    @endif
+
+                                                </div>
+
+                                            </div>
+
                                             @endforeach
-                                        </div>
-                                        @endif
 
-                                        {{-- Structured parts --}}
-                                        @if($question->question_type === 'structured_question' && $question->parts->count())
-                                        @php
-                                        $partsTotal = (float) $question->parts->sum('marks');
-                                        $partsMatch = abs($partsTotal - $marks) < 0.001;
-                                        @endphp
-
-                                        @foreach($question->parts as $partIndex => $part)
-                                        @php
-                                        $pd = $difficultyColors[$part->difficulty_level] ?? null;
-                                        $pb = $part->bloom_level;
-                                        $pm = (float) $part->marks;
-                                        @endphp
-
-                                        <div class="card border shadow-sm overflow-hidden mt-2 mb-0">
-
-                                            {{-- Part Header --}}
-                                            <div class="card-header bg-body-tertiary d-flex flex-wrap align-items-center gap-1 py-2">
-                                                <div class="part-question-serial">{{ chr(97 + $partIndex) }}</div>
-
-                                                @if($pd || $pb)
-                                                @if($pd)<span class="{{ $pill($pd) }}">{{ ucfirst($part->difficulty_level) }}</span>@endif
-                                                @if($pb)<span class="{{ $pill($bloomColors[$pb] ?? 'secondary') }}">{{ $bloomMap[$pb] ?? ucfirst($pb) }}</span>@endif
-                                                @endif
-
-                                                <div class="ms-auto d-flex gap-1">
-                                                    <span class="badge rounded-pill bg-secondary-light border border-theme text-theme">
-                                                        {{ $fmt($pm) }} mark{{ $pm != 1 ? 's' : '' }}
-                                                    </span>
-                                                </div>
-                                            </div>
-
-                                            <div class="card-body py-2">
-                                                <p class="fw-medium mb-0">{!! nl2br(e($part->question_text)) !!}</p>
-
-                                                @if($part->question_figure)
-                                                <div class="ratio ratio-16x9 w-75 mx-auto mt-3 border rounded bg-body-tertiary">
-                                                    <img src="{{ asset('assets/storage/question_figure/' . $part->question_figure) }}" alt="Figure for part {{ chr(97 + $partIndex) }}" class="object-fit-contain p-2">
-                                                </div>
-                                                @endif
-
-                                            </div>
-
+                                            @endif
                                         </div>
 
-                                        @endforeach
-
-                                        @endif
                                     </div>
                                 </div>
                             </div>
@@ -455,12 +482,13 @@
 
         </div>
     </div>
+
 </section>
 
 
 @include('admin.layouts.common.deleteModal')
-@include('admin.academic.exams.questionModal.addCustomQuestionModal')
-@include('admin.academic.exams.questionModal.addQuestionFromLibraryModal')
+@include('admin.academic.exams.questionModal.customQuestionModal')
+@include('admin.academic.exams.questionModal.questionFromLibraryModal')
 
 @endsection
 
@@ -468,8 +496,11 @@
 @section('scripts')
 
 <script>
+    let pendingStructuredEditParts = null;
+
     // Reset modal for Add
     document.getElementById('addCustomQuestionModal').addEventListener('hidden.bs.modal', function () {
+        pendingStructuredEditParts = null;
         const form = document.getElementById('customQuestionFormEl');
         form.reset();
         form.action = "{{ route('admin.academic.exams.questionPaper.store', $exam->id) }}";
@@ -540,16 +571,28 @@
 
             if (data.question_type === 'structured_question') {
                 let structuredParts = [];
-                const partsElement = document.getElementById(data.partsId || '');
-                if (partsElement) {
+                if (data.parts) {
                     try {
-                        structuredParts = JSON.parse(partsElement.textContent || '[]');
+                        structuredParts = JSON.parse(data.parts);
                     } catch (error) {
-                        console.error('Unable to read structured question parts.', error);
+                        console.error('Unable to read structured question data.', error);
                     }
                 }
-                window.loadCustomQuestionParts(Array.isArray(structuredParts) ? structuredParts : []);
+                if (!Array.isArray(structuredParts) || structuredParts.length === 0) {
+                    const partsElement = document.getElementById(data.partsId || '');
+                    if (partsElement) {
+                        try {
+                            structuredParts = JSON.parse(partsElement.textContent || '[]');
+                        } catch (error) {
+                            console.error('Unable to read structured question parts.', error);
+                        }
+                    }
+                }
+                structuredParts = Array.isArray(structuredParts) ? structuredParts : [];
+                pendingStructuredEditParts = structuredParts;
+                window.loadCustomQuestionParts(structuredParts);
             } else {
+                pendingStructuredEditParts = null;
                 const $figure = $('#panelHost .fig').first();
                 const figureName = data.question_figure_name || '';
                 const figureUrl = data.question_figure || '';
@@ -569,6 +612,12 @@
                 }
             }
         });
+    });
+
+    document.getElementById('addCustomQuestionModal').addEventListener('shown.bs.modal', function () {
+        if (pendingStructuredEditParts && window.loadCustomQuestionParts) {
+            window.loadCustomQuestionParts(pendingStructuredEditParts);
+        }
     });
 </script>
 
@@ -668,6 +717,76 @@
     })();
 </script>
 
+<script>
+    (function () {
+        const selectAllButton = document.getElementById('selectAllQuestions');
+        const questionSelectors = () => Array.from(document.querySelectorAll('.q-selector'));
+
+        function syncSelectAllButton() {
+            const selectors = questionSelectors();
+            const checkedCount = selectors.filter(function (selector) {
+                return selector.checked;
+            }).length;
+            const label = selectAllButton ? selectAllButton.querySelector('.select-all-label') : null;
+
+            if (selectAllButton) {
+                selectAllButton.disabled = selectors.length === 0;
+                selectAllButton.setAttribute('aria-pressed', checkedCount === selectors.length && selectors.length > 0 ? 'true' : 'false');
+            }
+            if (label) {
+                label.textContent = checkedCount === selectors.length && selectors.length > 0 ? 'Clear All' : 'Select All';
+            }
+        }
+
+        if (selectAllButton) {
+            selectAllButton.addEventListener('click', function () {
+                const selectors = questionSelectors();
+                const shouldSelect = selectors.some(function (selector) {
+                    return !selector.checked;
+                });
+
+                selectors.forEach(function (selector) {
+                    selector.checked = shouldSelect;
+                });
+                syncSelectAllButton();
+            });
+        }
+
+        questionSelectors().forEach(function (selector) {
+            selector.addEventListener('change', syncSelectAllButton);
+        });
+
+        syncSelectAllButton();
+    })();
+</script>
+
+<script>
+    (function () {
+        const previewRoute = @json(route('admin.academic.exams.questionPaper.preview', $exam->id));
+
+        document.querySelectorAll('.openQuestionPaperPreviewBtn').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const selectedIds = Array.from(document.querySelectorAll('.q-selector:checked'))
+                    .map(function (selector) {
+                        return selector.value;
+                    });
+
+                if (selectedIds.length === 0) {
+                    alert('Please select at least one question.');
+                    return;
+                }
+
+                const query = new URLSearchParams();
+                selectedIds.forEach(function (id) {
+                    query.append('selected_questions[]', id);
+                });
+
+                window.open(previewRoute + '?' + query.toString(), '_blank', 'noopener');
+            });
+        });
+    })();
+</script>
+
 {{-- Delete modal action binding --}}
 <script>
     $(document).on("click", ".deleteBtn", function() {
@@ -678,22 +797,6 @@
     });
 
 </script>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 <script>
     $(function() {
@@ -713,9 +816,18 @@
         let activePanel = null;
         let lastSingle = null; // last non-structured panel, the source for marks, levels and figure
 
-        const partTemplate = panels.structured.querySelector('#partTemplate').innerHTML;
+        const partTemplate = panels.structured.querySelector('#partsList > .part');
+        const partTemplateHtml = partTemplate ? partTemplate.outerHTML : '';
         const initialPartCount = panels.structured.querySelectorAll('#partsList > .part').length;
         let nextIdx = initialPartCount;
+
+        function makeBlankPartHtml(index) {
+            if (!partTemplateHtml) return '';
+            return partTemplateHtml
+                .replace(/parts\[0\]/g, 'parts[' + index + ']')
+                .replace(/p0-/g, 'p' + index + '-')
+                .replace(/p0/g, 'p' + index);
+        }
 
         const currentType = () => $('input[name="question_type"]:checked').val();
         const isMcq = t => t === 'mcq_2' || t === 'mcq_4';
@@ -794,14 +906,19 @@
         $(panels.structured).on('click', '#addPart', function() {
             if ($parts().length >= MAX_PARTS) return;
 
-            const html = partTemplate
-                .replace(/__IDX__/g, nextIdx++)
+            const index = nextIdx++;
+            const html = makeBlankPartHtml(index)
+                .replace(/__IDX__/g, index)
                 .replace(/__LABEL__/g, letter($parts().length));
 
             const $p = $(html.trim());
-            $(panels.structured).find('#partTemplate').before($p);
+            const templateElement = $(panels.structured).find('#partTemplate')[0];
+            if (templateElement) {
+                templateElement.parentNode.insertBefore($p[0], templateElement);
+            } else {
+                $(panels.structured).find('#partsList').append($p);
+            }
             renumber();
-            setSnippet($p);
         });
 
         $(panels.structured)
@@ -811,7 +928,6 @@
                 const $p = $(this).closest('.part');
                 $p.toggleClass('is-collapsed');
                 $(this).attr('aria-expanded', String(!$p.hasClass('is-collapsed')));
-                setSnippet($p);
             })
             // Delete asks for a second click so a part is not lost by accident
             .on('click', '#partsList .part-delete', function() {
@@ -829,9 +945,6 @@
             })
             .on('input change', '#partsList .part-marks, #partsList .part-diff, #partsList .part-bloom', function() {
                 updateChips($(this).closest('.part'));
-            })
-            .on('input', '#partsList .part-text', function() {
-                setSnippet($(this).closest('.part'));
             });
 
         /* ───────── Show the partial that belongs to the chosen type ───────── */
@@ -1052,8 +1165,7 @@
 
             const figureBase = document.getElementById('addCustomQuestionModal').dataset.figureBase;
             partsToLoad.forEach(function(part, index) {
-                const html = partTemplate
-                    .replace(/__IDX__/g, index)
+                const html = makeBlankPartHtml(index)
                     .replace(/__LABEL__/g, letter(index));
                 const $part = $(html.trim());
                 const figure = part.existing_figure || '';
@@ -1084,9 +1196,13 @@
                     $part.find('.fig-name').text(figure);
                 }
 
-                $list.find('#partTemplate').before($part);
+                const templateElement = $list.find('#partTemplate')[0];
+                if (templateElement) {
+                    templateElement.parentNode.insertBefore($part[0], templateElement);
+                } else {
+                    $list.append($part);
+                }
                 updateChips($part);
-                setSnippet($part);
             });
 
             nextIdx = partsToLoad.length;
@@ -1119,6 +1235,74 @@
             window.location.reload();
         });
     });
+</script>
+
+<script>
+    (function () {
+        const list = document.getElementById('questionList');
+        if (!list) return;
+
+        const url = @json(route('admin.academic.exams.questionPaper.reorder', $exam->id));
+        const token = @json(csrf_token());
+        const cards = () => Array.from(list.querySelectorAll(':scope > .question-card'));
+        let saving = false;
+
+        function refresh() {
+            const all = cards();
+            all.forEach(function (card, i) {
+                card.querySelector('.question-serial').textContent = i + 1;
+                card.querySelector('.question-up').disabled = i === 0;
+                card.querySelector('.question-down').disabled = i === all.length - 1;
+            });
+        }
+
+        // The "Add more questions" card stays last
+        function place(ordered) {
+            const addCard = list.querySelector(':scope > .add-q-card');
+            ordered.forEach(card => list.insertBefore(card, addCard));
+            refresh();
+        }
+
+        list.addEventListener('click', async function (e) {
+            const btn = e.target.closest('.question-up, .question-down');
+            if (!btn || saving) return;
+
+            const before = cards();
+            const after = [...before];
+            const from = after.indexOf(btn.closest('.question-card'));
+            const to = from + (btn.classList.contains('question-up') ? -1 : 1);
+            if (to < 0 || to >= after.length) return;
+
+            [after[from], after[to]] = [after[to], after[from]];
+            saving = true;
+            place(after);
+
+            try {
+                const response = await fetch(url, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': token
+                    },
+                    body: JSON.stringify({ order: after.map(card => card.dataset.id) })
+                });
+                if (!response.ok) throw new Error('Save failed');
+
+                // Keep the edit modal from sending back the old order
+                after.forEach(function (card, i) {
+                    card.querySelector('.editQuestionBtn').setAttribute('data-question_order', i + 1);
+                });
+            } catch (error) {
+                place(before);
+                alert('Could not save the order. Please reload and try again.');
+            } finally {
+                saving = false;
+            }
+        });
+
+        refresh();
+    })();
 </script>
 
 @endsection

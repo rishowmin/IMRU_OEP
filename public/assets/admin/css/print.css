@@ -1,0 +1,364 @@
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap');
+
+:root {
+    --ink: #15181e;
+    --navy: #16335b;
+    --rule: #cdd3dc;
+    --desk: #e9ecf1;
+    --panel: #ffffff;
+    --bar: 60px;
+    --side: 400px;
+    --paper-font: 'Source Serif 4', 'Times New Roman', serif;
+}
+
+body {
+    background: var(--desk);
+    color: var(--ink);
+    margin: 0;
+}
+
+/* ---------- Toolbar ---------- */
+#header.header {
+    height: var(--bar);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 20px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--rule);
+    box-shadow: none;
+}
+
+.page-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.page-actions .btn-success {
+    background: var(--navy);
+    border-color: var(--navy);
+}
+
+.page-actions .btn-outline-primary {
+    color: var(--navy);
+    border-color: var(--navy);
+}
+
+.page-actions .btn-outline-primary:hover {
+    background: var(--navy);
+    color: #fff;
+}
+
+/* ---------- Customizer ---------- */
+#sidebar.customize-panel {
+    position: fixed;
+    top: var(--bar);
+    bottom: 0;
+    left: 0;
+    width: var(--side);
+    padding: 16px;
+    overflow-y: auto;
+    background: var(--panel);
+    border-right: 1px solid var(--rule);
+    box-shadow: none;
+    z-index: 996;
+    transition: left .25s;
+}
+
+.customize-panel h4 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 14px;
+}
+
+.customize-panel .accordion-button {
+    padding: 11px 14px;
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.customize-panel .accordion-button:not(.collapsed) {
+    background: #eef2f8;
+    color: var(--navy);
+    box-shadow: none;
+}
+
+.customize-panel .accordion-body {
+    padding: 12px;
+}
+
+.customize-panel .form-control {
+    font-size: .875rem;
+}
+
+.customize-panel .form-check-input:checked {
+    background-color: var(--navy);
+    border-color: var(--navy);
+}
+
+.customize-panel .ql-editor {
+    font-size: .85rem;
+    min-height: 110px;
+}
+
+/* ---------- Paper ---------- */
+#main.main {
+    margin: var(--bar) 0 0 var(--side);
+    padding: 28px 16px;
+    transition: margin-left .25s;
+}
+
+.print-panel {
+    box-sizing: border-box;
+    width: 210mm;
+    max-width: 100%;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 16mm;
+    background: #fff;
+    box-shadow: 0 2px 14px rgba(22, 51, 91, .14);
+    font: 11.5pt/1.45 var(--paper-font);
+    color: var(--ink);
+}
+
+.print-panel :is(h1, h2, h3, h6, p) {
+    font-family: var(--paper-font);
+    color: var(--ink);
+    margin: 0;
+}
+
+/* Header */
+.top-header {
+    padding-bottom: 10px;
+    border-bottom: 3px double var(--ink);
+}
+
+.qp-logo {
+    max-width: none;
+    width: 100%;
+    padding: 0;
+}
+
+.print-panel .qp-header h1 {
+    font-size: 17pt;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.print-panel .qp-header h2 {
+    font-size: 13pt;
+    font-weight: 600;
+    margin-top: 2px;
+}
+
+.print-panel .qp-header h3 {
+    font-size: 12pt;
+    font-weight: 400;
+    margin-top: 6px;
+}
+
+#qpLogoRightWrap {
+    text-align: right;
+}
+
+.teacher-ini {
+    font-size: 11px;
+    text-align: center;
+    border: 2px solid var(--ink);
+    padding: 5px;
+    margin-top: 6px;
+}
+
+/* Exam details */
+.meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 8px 0;
+    border-bottom: 3px double var(--ink);
+}
+
+.meta .duration-marks {
+    order: 2;
+    text-align: right;
+}
+
+.print-panel .meta h6 {
+    font-size: 11pt;
+    font-weight: 400;
+    line-height: 1.6;
+}
+
+.instructions {
+    padding: 8px 0;
+    text-align: center;
+    font-style: italic;
+}
+
+.instructions :is(ol, ul) {
+    display: inline-block;
+    text-align: left;
+    margin: 0;
+}
+
+/* Counts */
+.question-count table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 9pt;
+}
+
+.question-count td {
+    border: 1px solid var(--ink);
+    padding: 4px 2px;
+    text-align: center;
+}
+
+.question-count td strong:first-child {
+    font-weight: 400;
+    margin-right: 3px;
+}
+
+/* Questions */
+.question-body {
+    margin-top: 16px;
+}
+
+.question {
+    margin-bottom: 14px;
+}
+
+.question-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.question-text {
+    flex: 1;
+}
+
+.marks {
+    flex-shrink: 0;
+    min-width: 44px;
+    text-align: right;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.print-panel .figure {
+    display: block;
+    max-width: 65%;
+    max-height: 70mm;
+    margin: 8px auto;
+}
+
+.options {
+    width: 100%;
+    margin-top: 4px;
+    table-layout: fixed;
+}
+
+.options td {
+    padding: 2px 8px 2px 20px;
+    vertical-align: top;
+}
+
+.option-label {
+    font-weight: 600;
+    margin-right: 4px;
+}
+
+.parts {
+    margin: 6px 0 0 20px;
+}
+
+.part {
+    margin-bottom: 6px;
+}
+
+/* ---------- Smaller screens (same toggle class, reversed) ---------- */
+@media (min-width: 1200px) {
+    body.toggle-sidebar #sidebar.customize-panel {
+        left: calc(-1 * var(--side));
+    }
+
+    body.toggle-sidebar #main.main {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 1199px) {
+    #sidebar.customize-panel {
+        left: calc(-1 * var(--side));
+    }
+
+    body.toggle-sidebar #sidebar.customize-panel {
+        left: 0;
+    }
+
+    #main.main {
+        margin-left: 0;
+    }
+}
+
+@media screen and (max-width: 600px) {
+    .print-panel {
+        padding: 16px;
+    }
+
+    .meta {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .meta .duration-marks {
+        text-align: left;
+    }
+}
+
+/* ---------- Print ---------- */
+@page {
+    size: A4;
+    margin: 14mm 14mm 18mm;
+
+    @bottom-center {
+        content: "Page " counter(page) " of " counter(pages);
+        font-family: 'Source Serif 4', 'Times New Roman', serif;
+        font-size: 9pt;
+        color: #15181e;
+    }
+}
+
+@media print {
+    body {
+        background: #fff;
+    }
+
+    #header.header,
+    #sidebar.customize-panel {
+        display: none !important;
+    }
+
+    #main.main {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .print-panel {
+        width: auto;
+        min-height: 0;
+        padding: 0;
+        box-shadow: none;
+    }
+
+    .question-heading,
+    .part,
+    .options,
+    .figure {
+        break-inside: avoid;
+    }
+}

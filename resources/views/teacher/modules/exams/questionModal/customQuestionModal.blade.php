@@ -59,7 +59,7 @@
 <div class="modal fade" id="addCustomQuestionModal" tabindex="-1" aria-hidden="true" data-figure-base="{{ $figureBase }}">
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
 
-        <form method="POST" action="{{ route('admin.academic.exams.questionPaper.store', $exam->id) }}" enctype="multipart/form-data" id="customQuestionFormEl">
+        <form method="POST" action="{{ route('teacher.exams.questionPaper.store', $exam->id) }}" enctype="multipart/form-data" id="customQuestionFormEl">
             @csrf
 
             <div class="modal-content">
@@ -70,6 +70,7 @@
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
+                
                 <div class="modal-body">
                     <div class="row g-3">
 
@@ -160,7 +161,7 @@
                                 <div class="card-header d-flex align-items-center justify-content-between">
                                     <h6 class="card-title p-0 m-0">
                                         <i class="bi bi-pencil-square me-1"></i>
-                                        {{ isset($question) ? 'Edit' : 'Create' }} Question
+                                        {{ isset($exam) ? 'Edit' : 'Create' }} Question
                                     </h6>
                                     <span class="type-badge" id="typeBadge"><i class="bi {{ $questionTypes[$currentType]['icon'] ?? 'bi-ui-radios-grid' }}"></i> <span>{{ $questionTypes[$currentType]['label'] ?? '' }}</span></span>
                                 </div>
@@ -171,32 +172,20 @@
                                     <div id="panelHost"></div>
 
                                     <template id="tpl-objective">
-                                        <div>@include('admin.academic.exams.questionModal.partials.objective')</div>
+                                        <div>@include('teacher.modules.exams.questionModal.partials.objective')</div>
                                     </template>
 
                                     <template id="tpl-subjective">
-                                        <div>@include('admin.academic.exams.questionModal.partials.subjective')</div>
+                                        <div>@include('teacher.modules.exams.questionModal.partials.subjective')</div>
                                     </template>
 
                                     <template id="tpl-structured">
-                                        <div>@include('admin.academic.exams.questionModal.partials.structured')</div>
+                                        <div>@include('teacher.modules.exams.questionModal.partials.structured')</div>
                                     </template>
 
                                     <div id="clientError" class="alert alert-danger d-none py-2 mt-3 mb-0 small" role="alert"></div>
                                 </div>
 
-                                {{-- <div class="card-footer">
-                                    <div class="d-flex align-items-center justify-content-end gap-2">
-                                        <button type="reset" class="btn btn-outline-secondary">
-                                            <i class="bi bi-arrow-clockwise"></i>
-                                            <span class="ms-1">Reset</span>
-                                        </button>
-                                        <button type="submit" class="btn btn-primary">
-                                            <i class="bi bi-floppy"></i>
-                                            <span class="ms-1">{{ isset($question) ? 'Update question' : 'Save question' }}</span>
-                                        </button>
-                                    </div>
-                                </div> --}}
                             </div>
                         </div>
 
@@ -204,13 +193,13 @@
                 </div>
 
                 <div class="modal-footer">
-                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">
-                            <i class="bi bi-x-circle me-1"></i>Cancel
-                        </button>
-                        <button type="submit" class="btn btn-sm btn-theme" id="modalSubmitBtn">
-                            <i class="bi bi-save me-1"></i>Add Question
-                        </button>
-                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-1"></i>Cancel
+                    </button>
+                    <button type="submit" class="btn btn-sm btn-theme" id="modalSubmitBtn">
+                        <i class="bi bi-save me-1"></i>Add Question
+                    </button>
+                </div>
 
             </div>
 

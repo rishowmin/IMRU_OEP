@@ -23,6 +23,8 @@ class AcaExam extends Model
         'exam_title',
         'exam_code',
         'exam_type',
+        'exam_status',
+        'semester',
         'exam_date',
         'start_time',
         'end_time',
@@ -80,7 +82,9 @@ class AcaExam extends Model
 
     public function questions()
     {
-        return $this->hasMany(AcaQuestion::class, 'exam_id');
+        return $this->hasMany(AcaQuestion::class, 'exam_id')
+            ->orderBy('question_order')
+            ->orderBy('id');
     }
 
     public function attempts()

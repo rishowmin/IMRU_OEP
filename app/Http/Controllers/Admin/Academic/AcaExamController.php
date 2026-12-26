@@ -40,6 +40,8 @@ class AcaExamController extends Controller
                 'exam_title' => $request->exam_title,
                 'exam_code' => $request->exam_code,
                 'exam_type' => $request->exam_type,
+                'exam_status' => $request->exam_status,
+                'semester' => $request->semester,
                 'exam_date' => $request->exam_date,
                 'start_time' => $request->start_time,
                 'end_time' => $request->end_time,
@@ -72,6 +74,8 @@ class AcaExamController extends Controller
                 'exam_title' => $request->exam_title,
                 'exam_code' => $request->exam_code,
                 'exam_type' => $request->exam_type,
+                'exam_status' => $request->exam_status,
+                'semester' => $request->semester,
                 'exam_date' => $request->exam_date,
                 'start_time' => $request->start_time,
                 'end_time' => $request->end_time,
@@ -148,13 +152,6 @@ class AcaExamController extends Controller
         return redirect()->back()->with('success', 'Exam settings updated successfully.');
     }
 
-
-
-
-
-
-
-
     public function questionPaper(AcaExam $exam)
     {
         $serialNo = 1;
@@ -169,6 +166,31 @@ class AcaExamController extends Controller
         return view('admin.academic.exams.question_paper', compact('exam', 'questionLibrary', 'serialNo'));
     }
 
+    public function previewQuestionPaper(Request $request, AcaExam $exam)
+    {
+        $validated = $request->validate([
+            'selected_questions'   => ['required', 'array', 'min:1'],
+            'selected_questions.*' => ['integer', 'distinct'],
+        ]);
+
+        $exam->load(['course', 'questions' => function ($query) use ($validated) {
+            $query->whereIn('aca_questions.id', $validated['selected_questions'])
+                ->whereNull('aca_questions.deleted_at')
+                ->orderBy('question_order')
+                ->orderBy('id')
+                ->with('parts');
+        }]);
+
+        if ($exam->questions->isEmpty()) {
+            abort(404, 'No selected questions were found for this exam.');
+        }
+
+        return view('admin.academic.exams.printPdf.questionPaperPdf', [
+            'exam' => $exam,
+            'questions' => $exam->questions,
+        ]);
+    }
+
     public function storeQuestion(QuestionFormRequest $request, AcaExam $exam)
     {
         try {
@@ -179,6 +201,8 @@ class AcaExamController extends Controller
                     ? null
                     : $this->uploadQuestionFigure($request->file('question_figure'), $request->question_text);
                 $questionData['created_by'] = auth()->id();
+
+                $questionData['question_order'] = (int) $exam->questions()->reorder()->max('question_order') + 1;
 
                 $question = $exam->questions()->create($questionData);
                 if ($structured) {
@@ -214,6 +238,8 @@ class AcaExamController extends Controller
                     ->whereIn('id', $request->library_question_ids)
                     ->where('is_active', true)
                     ->get();
+
+                $nextOrder = (int) $exam->questions()->reorder()->max('question_order');
 
                 foreach ($libraries as $lib) {
                     $structured = $lib->question_type === 'structured_question';
@@ -269,7 +295,7 @@ class AcaExamController extends Controller
                         'exam_id'        => $exam->id,
                         'question_type'  => $lib->question_type,
                         'question_text'  => $text,
-                        'question_order' => $lib->question_order ?? 0,
+                        'question_order' => ++$nextOrder,
                         'is_active'      => true,
                         'created_by'     => auth()->id(),
                     ]);
@@ -408,11 +434,7 @@ class AcaExamController extends Controller
         ];
     }
 
-    private function examQuestionFigureForUpdate(
-        QuestionFormRequest $request,
-        AcaQuestion $question,
-        bool $structured
-    ): ?string {
+    private function examQuestionFigureForUpdate(QuestionFormRequest $request, AcaQuestion $question, bool $structured): ?string {
         if ($structured) {
             return null;
         }
@@ -466,11 +488,7 @@ class AcaExamController extends Controller
         }
     }
 
-    private function examPartFigureForUpdate(
-        QuestionFormRequest $request,
-        int $index,
-        ?AcaStructuredQuestion $part
-    ): ?string {
+    private function examPartFigureForUpdate(QuestionFormRequest $request, int $index, ?AcaStructuredQuestion $part): ?string {
         if ($request->hasFile("parts.$index.question_figure")) {
             $this->deleteStructuredQuestionFigure($part?->question_figure);
             return $this->uploadStructuredQuestionFigure(
@@ -543,5 +561,32 @@ class AcaExamController extends Controller
         return redirect()
             ->route('admin.academic.exams.questionPaper', $exam->id)
             ->with('status', 'Question has been deleted successfully!');
+    }
+
+    public function reorderQuestions(Request $request, AcaExam $exam)
+    {
+        $validated = $request->validate([
+            'order'   => ['required', 'array'],
+            'order.*' => ['integer', 'distinct'],
+        ]);
+
+        $ids = array_map('intval', $validated['order']);
+        $existing = $exam->questions()->pluck('id')->all();
+
+        // The list must contain exactly this exam's questions
+        if (count($ids) !== count($existing) || array_diff($ids, $existing)) {
+            return response()->json(['message' => 'Question list has changed. Please reload.'], 422);
+        }
+
+        DB::transaction(function () use ($ids, $exam) {
+            foreach ($ids as $index => $id) {
+                AcaQuestion::where('exam_id', $exam->id)->whereKey($id)->update([
+                    'question_order' => $index + 1,
+                    'updated_by'     => auth()->id(),
+                ]);
+            }
+        });
+
+        return response()->json(['message' => 'Order saved.']);
     }
 }
