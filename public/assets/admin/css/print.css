@@ -1,5 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap');
 
+/* =====================================================
+   1. Base
+   ===================================================== */
 :root {
     --ink: #15181e;
     --navy: #16335b;
@@ -12,17 +15,19 @@
 }
 
 body {
+    margin: 0;
     background: var(--desk);
     color: var(--ink);
-    margin: 0;
 }
 
-/* ---------- Toolbar ---------- */
+/* =====================================================
+   2. Toolbar
+   ===================================================== */
 #header.header {
-    height: var(--bar);
     display: flex;
     align-items: center;
     justify-content: flex-end;
+    height: var(--bar);
     padding: 0 20px;
     background: var(--panel);
     border-bottom: 1px solid var(--rule);
@@ -49,27 +54,29 @@ body {
     color: #fff;
 }
 
-/* ---------- Customizer ---------- */
+/* =====================================================
+   3. Customizer sidebar
+   ===================================================== */
 #sidebar.customize-panel {
     position: fixed;
     top: var(--bar);
     bottom: 0;
     left: 0;
+    z-index: 996;
     width: var(--side);
     padding: 16px;
     overflow-y: auto;
     background: var(--panel);
     border-right: 1px solid var(--rule);
     box-shadow: none;
-    z-index: 996;
     transition: left .25s;
 }
 
 .customize-panel h4 {
+    margin-bottom: 14px;
+    color: var(--navy);
     font-size: 1rem;
     font-weight: 700;
-    color: var(--navy);
-    margin-bottom: 14px;
 }
 
 .customize-panel .accordion-button {
@@ -98,11 +105,13 @@ body {
 }
 
 .customize-panel .ql-editor {
-    font-size: .85rem;
     min-height: 110px;
+    font-size: .85rem;
 }
 
-/* ---------- Paper ---------- */
+/* =====================================================
+   4. Paper
+   ===================================================== */
 #main.main {
     margin: var(--bar) 0 0 var(--side);
     padding: 28px 16px;
@@ -118,26 +127,36 @@ body {
     padding: 16mm;
     background: #fff;
     box-shadow: 0 2px 14px rgba(22, 51, 91, .14);
-    font: 11.5pt/1.45 var(--paper-font);
     color: var(--ink);
+    font: 11.5pt/1.45 var(--paper-font);
 }
 
 .print-panel :is(h1, h2, h3, h6, p) {
-    font-family: var(--paper-font);
-    color: var(--ink);
     margin: 0;
+    color: var(--ink);
+    font-family: var(--paper-font);
 }
 
-/* Header */
-.top-header {
+/* =====================================================
+   5. Paper header
+   ===================================================== */
+.header-body {
     padding-bottom: 10px;
     border-bottom: 3px double var(--ink);
 }
 
+.top-header {
+    padding-bottom: 5px;
+}
+
 .qp-logo {
-    max-width: none;
     width: 100%;
+    max-width: none;
     padding: 0;
+}
+
+#qpLogoRightWrap {
+    text-align: right;
 }
 
 .print-panel .qp-header h1 {
@@ -147,27 +166,23 @@ body {
 }
 
 .print-panel .qp-header h2 {
+    margin-top: 2px;
     font-size: 13pt;
     font-weight: 600;
-    margin-top: 2px;
 }
 
 .print-panel .qp-header h3 {
+    margin-top: 6px;
     font-size: 12pt;
     font-weight: 400;
-    margin-top: 6px;
-}
-
-#qpLogoRightWrap {
-    text-align: right;
 }
 
 .teacher-ini {
+    margin-top: 6px;
+    padding: 5px;
+    border: 2px solid var(--ink);
     font-size: 11px;
     text-align: center;
-    border: 2px solid var(--ink);
-    padding: 5px;
-    margin-top: 6px;
 }
 
 /* Exam details */
@@ -175,8 +190,7 @@ body {
     display: flex;
     justify-content: space-between;
     gap: 24px;
-    padding: 8px 0;
-    border-bottom: 3px double var(--ink);
+    padding-top: 8px;
 }
 
 .meta .duration-marks {
@@ -190,19 +204,24 @@ body {
     line-height: 1.6;
 }
 
+/* Instructions */
 .instructions {
-    padding: 8px 0;
-    text-align: center;
+    padding-top: 8px;
     font-style: italic;
+    text-align: center;
 }
 
 .instructions :is(ol, ul) {
     display: inline-block;
-    text-align: left;
     margin: 0;
+    text-align: left;
 }
 
-/* Counts */
+/* Question counts */
+.question-count {
+    padding-top: 8px;
+}
+
 .question-count table {
     width: 100%;
     border-collapse: collapse;
@@ -211,17 +230,19 @@ body {
 }
 
 .question-count td {
-    border: 1px solid var(--ink);
     padding: 4px 2px;
+    border: 1px solid var(--ink);
     text-align: center;
 }
 
 .question-count td strong:first-child {
-    font-weight: 400;
     margin-right: 3px;
+    font-weight: 400;
 }
 
-/* Questions */
+/* =====================================================
+   6. Questions
+   ===================================================== */
 .question-body {
     margin-top: 16px;
 }
@@ -230,32 +251,60 @@ body {
     margin-bottom: 14px;
 }
 
-.question-heading {
+/* Number column + content column */
+.q-row {
+    display: flex;
+    align-items: flex-start;
+}
+
+.q-num {
+    flex: 0 0 32px;
+    font-weight: bold;
+}
+
+.part-num {
+    flex: 0 0 24px;
+    font-weight: bold;
+}
+
+.q-body {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Question text + marks */
+.question-body .question-heading {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 16px;
+    gap: 12px;
+    margin-top: 0;
 }
 
 .question-text {
     flex: 1;
 }
 
-.marks {
+.question-body .marks {
     flex-shrink: 0;
     min-width: 44px;
-    text-align: right;
     font-weight: 600;
+    text-align: right;
     white-space: nowrap;
 }
 
-.print-panel .figure {
-    display: block;
-    max-width: 65%;
-    max-height: 70mm;
-    margin: 8px auto;
+/* Structured parts */
+.question-body .parts {
+    margin: 0;
+    padding: 0;
 }
 
+.question-body .part {
+    margin: 0 0 4px;
+    padding: 0;
+}
+
+/* MCQ options */
 .options {
     width: 100%;
     margin-top: 4px;
@@ -268,19 +317,21 @@ body {
 }
 
 .option-label {
-    font-weight: 600;
     margin-right: 4px;
+    font-weight: 600;
 }
 
-.parts {
-    margin: 6px 0 0 20px;
+/* Figures */
+.print-panel .figure {
+    display: block;
+    max-width: 65%;
+    max-height: 70mm;
+    margin: 8px auto;
 }
 
-.part {
-    margin-bottom: 6px;
-}
-
-/* ---------- Smaller screens (same toggle class, reversed) ---------- */
+/* =====================================================
+   7. Responsive
+   ===================================================== */
 @media (min-width: 1200px) {
     body.toggle-sidebar #sidebar.customize-panel {
         left: calc(-1 * var(--side));
@@ -320,16 +371,18 @@ body {
     }
 }
 
-/* ---------- Print ---------- */
+/* =====================================================
+   8. Print
+   ===================================================== */
 @page {
     size: A4;
     margin: 14mm 14mm 18mm;
 
     @bottom-center {
         content: "Page " counter(page) " of " counter(pages);
+        color: #15181e;
         font-family: 'Source Serif 4', 'Times New Roman', serif;
         font-size: 9pt;
-        color: #15181e;
     }
 }
 

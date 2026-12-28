@@ -5,168 +5,171 @@
 
 <div class="print-panel">
 
-    <div class="top-header d-flex align-items-start justify-content-between gap-2">
+    <div class="header-body">
+        <div class="top-header d-flex align-items-start justify-content-between gap-2">
 
-        <div style="width: 130px; flex-shrink: 0;">
-            <div class="qp-logo" id="qpLogoLeftWrap">
-                <img id="qpLogoLeftImg" src="{{ asset('assets/admin/img/brand/icon.png') }}" alt="Left logo" style="max-width: 100%; max-height: 80px; object-fit: contain;">
+            <div style="width: 130px; flex-shrink: 0;">
+                <div class="qp-logo" id="qpLogoLeftWrap">
+                    <img id="qpLogoLeftImg" src="{{ asset('assets/admin/img/brand/icon.png') }}" alt="Left logo" style="max-width: 100%; max-height: 80px; object-fit: contain;">
+                </div>
+            </div>
+
+            <div class="qp-header flex-grow-1 text-center">
+                <h1 id="institute"></h1>
+                <h2 id="university" class="d-none"></h2>
+                <h2 id="degree" class="d-none"></h2>
+                <h3 id="exam">
+                    <span id="exam_name"></span><span id="semester"></span>
+                </h3>
+            </div>
+
+            <div class="d-flex flex-column align-items-end text-end" style="width: 130px; flex-shrink: 0;">
+                <div class="qp-logo" id="qpLogoRightWrap">
+                    <img id="qpLogoRightImg" src="{{ asset('assets/admin/img/brand/logo.png') }}" alt="Right logo" style="max-width: 100%; max-height: 80px; object-fit: contain;">
+                </div>
+                <div id="tech_ini" class="teacher-ini fw-bold">
+                    {{ $exam->course->teacher->first_name . ' ' . $exam->course->teacher->last_name }}
+                </div>
+            </div>
+
+        </div>
+
+        @php
+        $duration = (int) $exam->exam_duration_min;
+        $hours = intdiv($duration, 60);
+        $mins = $duration % 60;
+
+        $durationText = collect([
+        $hours ? $hours . ' ' . Str::plural('hour', $hours) : null,
+        $mins ? $mins . ' ' . Str::plural('min', $mins) : null,
+        ])->filter()->implode(' ') ?: 'N/A';
+
+        $totalMarks = rtrim(rtrim(number_format((float) $exam->total_marks, 2, '.', ''), '0'), '.');
+        @endphp
+
+
+        <div class="meta">
+            <div class="duration-marks">
+                <h6 id="durationRow"><strong>Duration:</strong> <span id="durationText">{{ $durationText }}</span></h6>
+                <h6 id="marksRow"><strong>Full Marks:</strong> <span id="marksText">{{ $totalMarks }}</span></h6>
+            </div>
+            <div class="course-info">
+                <h6 id="courseCodeRow"><strong>Course Code:</strong> <span id="courseCodeText">{{ $exam->course?->course_code ?? 'N/A' }}</span></h6>
+                <h6 id="courseTitleRow"><strong>Course Title:</strong> <span id="courseTitleText">{{ $exam->course?->course_title ?? 'N/A' }}</span></h6>
             </div>
         </div>
 
-        <div class="qp-header flex-grow-1 text-center">
-            <h1 id="institute"></h1>
-            <h2 id="university" class="d-none"></h2>
-            <h2 id="degree" class="d-none"></h2>
-            <h3 id="exam">
-                <span id="exam_name"></span><span id="semester"></span>
-            </h3>
+        <div class="instructions">
+            <p><strong>Do not write anything on the question paper.</strong></p>
+            <p>There are <strong>7 (Seven)</strong> questions. Answer any <strong>5 (Five)</strong> of them.</p>
+            <p>Figures in the right margin indicate marks</p>
         </div>
 
-        <div class="d-flex flex-column align-items-end text-end" style="width: 130px; flex-shrink: 0;">
-            <div class="qp-logo" id="qpLogoRightWrap">
-                <img id="qpLogoRightImg" src="{{ asset('assets/admin/img/brand/logo.png') }}" alt="Right logo" style="max-width: 100%; max-height: 80px; object-fit: contain;">
-            </div>
-            <div id="tech_ini" class="teacher-ini fw-bold">
-                {{ $exam->course->teacher->first_name . ' ' . $exam->course->teacher->last_name }}
-            </div>
+        @php
+        $objectiveTypes = ['mcq_2', 'mcq_4'];
+
+        $objective = $questions->whereIn('question_type', $objectiveTypes)->count();
+        $structured = $questions->where('question_type', 'structured_question')->count();
+        $subjective = $questions->count() - $objective - $structured;
+
+        // For structured questions, count each part, since parts have their own level and Bloom
+        $items = $questions->flatMap(fn ($q) => $q->question_type === 'structured_question'
+        ? $q->parts
+        : [$q]);
+
+        $difficulty = $questions->countBy(fn ($i) => strtolower($i->difficulty_level ?? ''));
+        $bloom = $questions->countBy(fn ($i) => strtolower($i->bloom_level ?? ''));
+        @endphp
+
+        <div class="question-count">
+            <table>
+                <tbody>
+                    {{-- Question Type Count --}}
+                    <tr id="qt_count" class="d-none">
+                        <td colspan="2"><strong>Objective (MCQ)</strong> <strong>{{ $objective }}</strong></td>
+                        <td colspan="2"><strong>Subjective (Theory)</strong> <strong>{{ $subjective }}</strong></td>
+                        <td colspan="2"><strong>Structured</strong> <strong>{{ $structured }}</strong></td>
+                    </tr>
+                    {{-- Difficulty Count --}}
+                    <tr id="diff_count" class="d-none">
+                        @foreach (['easy', 'medium', 'hard'] as $level)
+                        <td colspan="2"><strong>{{ ucfirst($level) }}</strong> <strong>{{ $difficulty->get($level, 0) }}</strong></td>
+                        @endforeach
+                    </tr>
+                    {{-- Bloom Count --}}
+                    <tr id="bloom_count">
+                        @foreach (['remember', 'understand', 'apply', 'analyze', 'evaluate', 'create'] as $level)
+                        <td><strong>{{ ucfirst($level) }}</strong> <strong>{{ $bloom->get($level, 0) }}</strong></td>
+                        @endforeach
+                    </tr>
+                </tbody>
+            </table>
         </div>
-
-    </div>
-
-    @php
-    $duration = (int) $exam->exam_duration_min;
-    $hours = intdiv($duration, 60);
-    $mins = $duration % 60;
-
-    $durationText = collect([
-    $hours ? $hours . ' ' . Str::plural('hour', $hours) : null,
-    $mins ? $mins . ' ' . Str::plural('min', $mins) : null,
-    ])->filter()->implode(' ') ?: 'N/A';
-
-    $totalMarks = rtrim(rtrim(number_format((float) $exam->total_marks, 2, '.', ''), '0'), '.');
-    @endphp
-
-
-    <div class="meta">
-        <div class="duration-marks">
-            <h6 id="durationRow"><strong>Duration:</strong> <span id="durationText">{{ $durationText }}</span></h6>
-            <h6 id="marksRow"><strong>Full Marks:</strong> <span id="marksText">{{ $totalMarks }}</span></h6>
-        </div>
-        <div class="course-info">
-            <h6 id="courseCodeRow"><strong>Course Code:</strong> <span id="courseCodeText">{{ $exam->course?->course_code ?? 'N/A' }}</span></h6>
-            <h6 id="courseTitleRow"><strong>Course Title:</strong> <span id="courseTitleText">{{ $exam->course?->course_title ?? 'N/A' }}</span></h6>
-        </div>
-    </div>
-
-    <div class="instructions">
-        <p><strong>Do not write anything on the question paper.</strong></p>
-        <p>There are <strong>7 (Seven)</strong> questions. Answer any <strong>5 (Five)</strong> of them.</p>
-        <p>Figures in the right margin indicate marks</p>
-    </div>
-
-    @php
-    $objectiveTypes = ['mcq_2', 'mcq_4'];
-
-    $objective = $questions->whereIn('question_type', $objectiveTypes)->count();
-    $structured = $questions->where('question_type', 'structured_question')->count();
-    $subjective = $questions->count() - $objective - $structured;
-
-    // For structured questions, count each part, since parts have their own level and Bloom
-    $items = $questions->flatMap(fn ($q) => $q->question_type === 'structured_question'
-    ? $q->parts
-    : [$q]);
-
-    $difficulty = $questions->countBy(fn ($i) => strtolower($i->difficulty_level ?? ''));
-    $bloom = $questions->countBy(fn ($i) => strtolower($i->bloom_level ?? ''));
-    @endphp
-
-    {{-- <hr class="mb-1 border-2"> --}}
-
-    <div class="question-count">
-        <table>
-            <tbody>
-                {{-- Question Type Count --}}
-                <tr id="qt_count" class="d-none">
-                    <td colspan="2"><strong>Objective (MCQ)</strong> <strong>{{ $objective }}</strong></td>
-                    <td colspan="2"><strong>Subjective (Theory)</strong> <strong>{{ $subjective }}</strong></td>
-                    <td colspan="2"><strong>Structured</strong> <strong>{{ $structured }}</strong></td>
-                </tr>
-                {{-- Difficulty Count --}}
-                <tr id="diff_count" class="d-none">
-                    @foreach (['easy', 'medium', 'hard'] as $level)
-                    <td colspan="2"><strong>{{ ucfirst($level) }}</strong> <strong>{{ $difficulty->get($level, 0) }}</strong></td>
-                    @endforeach
-                </tr>
-                {{-- Bloom Count --}}
-                <tr id="bloom_count">
-                    @foreach (['remember', 'understand', 'apply', 'analyze', 'evaluate', 'create'] as $level)
-                    <td><strong>{{ ucfirst($level) }}</strong> <strong>{{ $bloom->get($level, 0) }}</strong></td>
-                    @endforeach
-                </tr>
-            </tbody>
-        </table>
     </div>
 
     <div class="question-body">
 
         @foreach ($questions as $index => $question)
+        @php $isStructured = $question->question_type === 'structured_question'; @endphp
+
         <div class="question">
-            <div class="question-heading">
-                <div class="question-text">
-                    <strong>{{ $index + 1 }}.</strong>
-                    {!! nl2br(e($question->question_text)) !!}
-                </div>
-                @if($question->question_type != 'structured_question')
-                <span class="marks">[ {{ rtrim(rtrim(number_format((float) $question->marks, 2, '.', ''), '0'), '.') }} ]</span>
-                @endif
-            </div>
+            <div class="q-row">
+                <div class="q-num">{{ $index + 1 }}.</div>
 
-            @if ($question->question_figure)
-            @php $figurePath = public_path('assets/storage/question_figure/' . $question->question_figure); @endphp
-            @if (is_file($figurePath))
-            <img src="{{ asset('assets/storage/question_figure/' . $question->question_figure) }}" class="figure" alt="Question Figure">
-            @endif
-            @endif
-
-
-            @if (in_array($question->question_type, ['mcq_2', 'mcq_4']))
-            <table class="options">
-                @php $pdfOptions = collect(['i' => $question->option_a, 'ii' => $question->option_b, 'iii' => $question->option_c, 'iv' => $question->option_d])->filter(); @endphp
-                @foreach ($pdfOptions->chunk(2) as $optionRow)
-                <tr>
-                    @foreach ($optionRow as $letter => $option)
-                    <td><span class="option-label">{{ $letter }}.</span> {{ $option }}</td>
-                    @endforeach
-                </tr>
-                @endforeach
-            </table>
-            @endif
-
-            @if ($question->question_type === 'structured_question' && $question->parts->count())
-            <div class="parts">
-                @foreach ($question->parts as $partIndex => $part)
-                <div class="part">
+                <div class="q-body">
+                    {{-- Structured questions without a main text get no heading line --}}
+                    @if (!$isStructured || filled($question->question_text))
                     <div class="question-heading">
-                        <div class="question-text"><strong>{{ chr(97 + $partIndex) }})</strong> {!! nl2br(e($part->question_text)) !!}</div>
-                        <span class="marks">[ {{ rtrim(rtrim(number_format((float) $part->marks, 2, '.', ''), '0'), '.') }} ]</span>
+                        <div class="question-text">{!! nl2br(e($question->question_text)) !!}</div>
+                        @unless ($isStructured)
+                        <span class="marks">[ {{ rtrim(rtrim(number_format((float) $question->marks, 2, '.', ''), '0'), '.') }} ]</span>
+                        @endunless
                     </div>
-
-                    @if ($part->question_figure)
-                    @php $partFigurePath = public_path('assets/storage/question_figure/' . $part->question_figure); @endphp
-                    @if (is_file($partFigurePath))
-                    {{-- <img src="file://{{ $partFigurePath }}" class="figure" alt="Part figure"> --}}
-                    <img src="{{ asset('assets/storage/question_figure/' . $part->question_figure) }}" class="figure" alt="Question Figure">
                     @endif
+
+                    @if ($question->question_figure && is_file(public_path('assets/storage/question_figure/' . $question->question_figure)))
+                    <img src="{{ asset('assets/storage/question_figure/' . $question->question_figure) }}" class="figure" alt="Question Figure">
+                    @endif
+
+                    @if (in_array($question->question_type, ['mcq_2', 'mcq_4']))
+                    <table class="options">
+                        @php $pdfOptions = collect(['i' => $question->option_a, 'ii' => $question->option_b, 'iii' => $question->option_c, 'iv' => $question->option_d])->filter(); @endphp
+                        @foreach ($pdfOptions->chunk(2) as $optionRow)
+                        <tr>
+                            @foreach ($optionRow as $letter => $option)
+                            <td><span class="option-label">{{ $letter }}.</span> {{ $option }}</td>
+                            @endforeach
+                        </tr>
+                        @endforeach
+                    </table>
+                    @endif
+
+                    @if ($isStructured && $question->parts->isNotEmpty())
+                    <div class="parts">
+                        @foreach ($question->parts as $part)
+                        <div class="part q-row">
+                            <div class="part-num">{{ chr(97 + $loop->index) }})</div>
+
+                            <div class="q-body">
+                                <div class="question-heading">
+                                    <div class="question-text">{!! nl2br(e($part->question_text)) !!}</div>
+                                    <span class="marks">[ {{ rtrim(rtrim(number_format((float) $part->marks, 2, '.', ''), '0'), '.') }} ]</span>
+                                </div>
+
+                                @if ($part->question_figure && is_file(public_path('assets/storage/question_figure/' . $part->question_figure)))
+                                <img src="{{ asset('assets/storage/question_figure/' . $part->question_figure) }}" class="figure" alt="Part Figure">
+                                @endif
+                            </div>
+                        </div>
+                        @endforeach
+                    </div>
                     @endif
                 </div>
-                @endforeach
             </div>
-            @endif
         </div>
         @endforeach
 
     </div>
-
 
 </div>
 
