@@ -3,9 +3,10 @@
 namespace App\Http\Controllers\Admin\Academic;
 
 use App\Http\Controllers\Controller;
+use App\Models\Academic\AcaAiQuestion;
 use App\Models\Academic\AcaCourse;
 use App\Models\Academic\AcaExam;
-use App\Models\Academic\AcaExamSet;
+use App\Models\Academic\AcaAiExamSet;
 use App\Models\Academic\AcaQuestion;
 use App\Models\Academic\AcaQuestionLibrary;
 use App\Services\AiExamGeneratorService;
@@ -14,7 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-class AcaExamSetController extends Controller
+class AcaAiExamSetController extends Controller
 {
     public function __construct(
         private AiExamGeneratorService $aiService,
@@ -28,7 +29,7 @@ class AcaExamSetController extends Controller
     public function index()
     {
         $serialNo = 1;
-        $examSets = AcaExamSet::latest()->get();
+        $examSets = AcaAiExamSet::latest()->get();
 
         return view('admin.academic.aiExamSets.index', compact('examSets', 'serialNo'));
     }
@@ -40,8 +41,9 @@ class AcaExamSetController extends Controller
     public function create()
     {
         $topics = AcaQuestionLibrary::where('deleted_at', NULL)->distinct()->pluck('topic')->sort()->values();
+        $examCode = $this->aiService->generateExamCode();
 
-        return view('admin.academic.aiExamSets.form', compact('topics'));
+        return view('admin.academic.aiExamSets.form', compact('topics', 'examCode'));
     }
 
     // -------------------------------------------------------------------------
@@ -54,7 +56,8 @@ class AcaExamSetController extends Controller
         $isSingle    = in_array($request->question_type, $singleTypes, true);
 
         $validated = $request->validate([
-            'title'              => 'required|string|max:200',
+            'exam_title'         => 'required|string|max:200',
+            'exam_code'          => ['required', 'regex:/^AI-[A-Z0-9]{6}$/'],
             'topic'              => 'required|string|max:100|not_in:All',
             'extra_instructions' => 'nullable|string|max:1000',
             'question_type'      => 'required|in:All,objective,subjective,mcq_4,mcq_2,short_question,long_question',
@@ -167,7 +170,7 @@ class AcaExamSetController extends Controller
     // Show — view generated exam set details
     // -------------------------------------------------------------------------
 
-    public function show(AcaExamSet $examSet)
+    public function show(AcaAiExamSet $examSet)
     {
         $questions  = $examSet->getQuestionsInOrder();
         $courseList = AcaCourse::whereNull('deleted_at')->orderBy('course_title')->get();
@@ -179,7 +182,7 @@ class AcaExamSetController extends Controller
     // Activate / Deactivate status toggle
     // -------------------------------------------------------------------------
 
-    public function updateStatus(Request $request, AcaExamSet $examSet)
+    public function updateStatus(Request $request, AcaAiExamSet $examSet)
     {
         $request->validate(['status' => 'required|in:draft,active,archived']);
         $examSet->update(['status' => $request->status]);
@@ -191,7 +194,7 @@ class AcaExamSetController extends Controller
     // Update Question Marks
     // -------------------------------------------------------------------------
 
-    public function updateMarks(Request $request, AcaExamSet $examSet)
+    public function updateMarks(Request $request, AcaAiExamSet $examSet)
     {
         $request->validate([
             'marks'   => ['required', 'array'],
@@ -233,7 +236,7 @@ class AcaExamSetController extends Controller
     // Publish to aca_exams & aca_questions
     // -------------------------------------------------------------------------
 
-    public function publishToExam(Request $request, AcaExamSet $examSet)
+    public function publishToExam(Request $request, AcaAiExamSet $examSet)
     {
         $request->validate([
             'course_id'  => ['required', 'integer', 'exists:aca_courses,id'],
@@ -274,8 +277,8 @@ class AcaExamSetController extends Controller
 
             $exam = AcaExam::create([
                 'course_id'         => $request->course_id,
-                'exam_title'        => $examSet->title,
-                'exam_code'         => 'AI-' . strtoupper(Str::random(6)),
+                'exam_title'        => $examSet->exam_title,
+                'exam_code'         => $examSet->exam_code,
                 'exam_type'         => 'ai_generated',
                 'exam_date'         => $request->exam_date,
                 'start_time'        => $request->start_time,
@@ -336,9 +339,10 @@ class AcaExamSetController extends Controller
             ]);
 
             // AI-written questions become active in the library once the exam is published
-            AcaQuestionLibrary::whereIn('id', $examSet->question_ids ?? [])
-                ->where('source', 'ai')
-                ->update(['is_active' => true]);
+            // AcaAiQuestion::whereIn('id', $examSet->question_ids ?? [])
+            //     ->where('source', 'ai')
+            //     ->update(['is_active' => true]);
+            AcaAiQuestion::where('exam_set_id', $examSet->id)->update(['is_active' => true]);
 
             DB::commit();
 
@@ -372,11 +376,14 @@ class AcaExamSetController extends Controller
     // Destroy
     // -------------------------------------------------------------------------
 
-    public function destroy(AcaExamSet $examSet)
+    public function destroy(AcaAiExamSet $examSet)
     {
+        // if (!$examSet->published_exam_id) {
+        //     AcaAiQuestion::whereIn('id', $examSet->question_ids ?? [])
+        //         ->where('source', 'ai')->where('is_active', false)->delete();
+        // }
         if (!$examSet->published_exam_id) {
-            AcaQuestionLibrary::whereIn('id', $examSet->question_ids ?? [])
-                ->where('source', 'ai')->where('is_active', false)->delete();
+            AcaAiQuestion::where('exam_set_id', $examSet->id)->delete();
         }
         $examSet->delete();
         return redirect()

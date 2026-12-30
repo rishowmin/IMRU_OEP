@@ -62,20 +62,29 @@
                                 <div class="row g-2">
 
                                     {{-- Exam Title --}}
-                                    <div class="col-md-12">
-                                        <label for="title" class="form-label fw-bold mb-1"><small>Exam Title</small> <small class="text-danger">*</small></label>
+                                    <div class="col-md-8">
+                                        <label for="exam_title" class="form-label fw-bold mb-1"><small>Exam Title</small> <small class="text-danger">*</small></label>
                                         <div class="input-group">
-                                            <input type="text" name="title" class="form-control @error('title') is-invalid @enderror" value="{{ old('title') }}" placeholder="e.g. Midterm Exam — Computer Networks">
+                                            <input type="text" name="exam_title" class="form-control @error('exam_title') is-invalid @enderror" value="{{ old('exam_title') }}" placeholder="e.g. 2nd Trimester Final Examination">
                                         </div>
 
                                         <div class="d-flex align-items-center">
-                                            @error('title')
+                                            @error('exam_title')
                                             <div class="invalid-feedback d-block">
                                                 <i class="bi bi-exclamation-circle"></i>
                                                 {{ $message }}
                                             </div>
                                             @enderror
                                         </div>
+                                    </div>
+
+                                    {{-- Exam Code --}}
+                                    <div class="col-md-4">
+                                        <label for="exam_code" class="form-label fw-bold mb-1"><small>Exam Code</small></label>
+                                        <div class="input-group">
+                                            <input type="text" id="exam_code" class="form-control" value="{{ $examCode }}" disabled>
+                                        </div>
+                                        <input type="hidden" name="exam_code" value="{{ $examCode }}">
                                     </div>
 
                                     {{-- Total Questions --}}

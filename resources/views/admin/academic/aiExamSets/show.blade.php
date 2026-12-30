@@ -58,45 +58,52 @@
             {{-- Exam details --}}
             <div class="card border shadow-sm mb-3 overflow-hidden">
                 <div class="card-body bg-theme-gradient">
-                    <div class="d-flex align-items-baseline justify-between">
-                        <div>
-                            <h5 class="text-light fw-bold mb-0">{{ $examSet->topic }}</h5>
-                            <span class="badge bg-theme font-monospace">{{ $examSet->title }}</span>
-                        </div>
+                    <h5 class="text-light fw-bold mb-1 text-truncate" title="{{ $examSet->exam_title }}"><span>{{ $examSet->exam_title }}</span></h5>
+
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="badge bg-theme font-monospace">{{ $examSet->exam_code ?? 'N/A' }}</span>
+
+                        @php
+                        $examStatus = $examSet->status ?? 'N/A';
+
+                        [$badgeClass] = match ($examStatus) {
+                        'draft'     => ['bg-warning text-dark'],
+                        'active' => ['bg-success'],
+                        'archived' => ['bg-info'],
+                        default => ['bg-secondary'],
+                        };
+                        @endphp
+                        <span class="badge {{ $badgeClass }} font-monospace">{{ ucfirst($examStatus) }}</span>
                     </div>
 
-                    <div class="d-flex align-items-center justify-content-between small mt-1">
-                        <small class="text-light">
-                            <i class="bi bi-clock-history me-1"></i>Created {{ $examSet->created_at->diffForHumans() ?? '—' }}
-                        </small>
-
-                        <button class="btn btn-sm btn-success" title="Download Question Paper as PDF">
-                            <i class="bi bi-file-earmark-pdf"></i>
-                        </button>
+                    <div class="text-light small">
+                        <small><i class="bi bi-clock-history me-1"></i>Created {{ $examSet->created_at?->diffForHumans() ?? '—' }}</small>
                     </div>
                 </div>
 
                 <ul class="list-group list-group-flush small">
                     <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
-                        <span class="text-body-secondary"><i class="bi bi-stopwatch me-2"></i>Duration</span>
+                        <span class="text-body-secondary w-50"><i class="bi bi-journal-text me-2"></i>Topic</span>
+                        <span class="fw-semibold text-truncate" title="{{ $examSet->topic }}">{{ $examSet->topic ?? 'N/A' }}</span>
+                    </li>
+                    <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
+                        <span class="text-body-secondary w-50"><i class="bi bi-patch-question me-2"></i>Question Type</span>
+                        <span class="fw-semibold">{{ ucfirst($examSet->question_type) }}</span>
+                    </li>
+                    <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
+                        <span class="text-body-secondary w-50"><i class="bi bi-list-ol me-2"></i>Total Questions</span>
+                        <span class="fw-semibold">{{ $examSet->total_questions }}</span>
+                    </li>
+                    <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
+                        <span class="text-body-secondary w-50"><i class="bi bi-stopwatch me-2"></i>Duration</span>
                         <span class="fw-semibold">{{ $examSet->duration_minutes }} mins</span>
                     </li>
                     <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
-                        <span class="text-body-secondary"><i class="bi bi-trophy me-2"></i>Total marks</span>
+                        <span class="text-body-secondary w-50"><i class="bi bi-award me-2"></i>Total Marks</span>
                         <span class="fw-semibold">{{ $examSet->total_marks }}</span>
                     </li>
                     <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
-                        <span class="text-body-secondary"><i class="bi bi-check-circle me-2"></i>Status</span>
-                        @if ($examSet->status === 'draft')
-                        <span class="badge bg-warning text-dark">Draft</span>
-                        @elseif ($examSet->status === 'active')
-                        <span class="badge bg-success">Active</span>
-                        @elseif ($examSet->status === 'archived')
-                        <span class="badge bg-secondary">Archived</span>
-                        @endif
-                    </li>
-                    <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
-                        <span class="text-body-secondary"><i class="bi bi-book me-2"></i>Syllabus</span>
+                        <span class="text-body-secondary w-50"><i class="bi bi-book me-2"></i>Syllabus</span>
                         @php
                         $syllabusFileNames = collect($examSet->syllabus_files ?? [])
                         ->map(fn ($file) => is_array($file) ? ($file['name'] ?? '') : $file)
@@ -110,6 +117,19 @@
                         @endif
                     </li>
                 </ul>
+
+                <div class="card-footer ai-reasoning-box">
+                    {{-- AI Reasoning --}}
+                    @if($examSet->ai_reasoning)
+                    <div class="small">
+                        <div class="d-flex align-items-center text-primary gap-2 mb-1">
+                            <i class="bi bi-stack"></i>
+                            <strong>AI Selection Reasoning</strong>
+                        </div>
+                        <p class="mb-0 small text-muted">{{ $examSet->ai_reasoning }}</p>
+                    </div>
+                    @endif
+                </div>
             </div>
 
             {{-- Question Distribution --}}
@@ -365,16 +385,6 @@
 
 
         <div class="col-lg-8">
-            {{-- AI Reasoning --}}
-            @if($examSet->ai_reasoning)
-            <div class="ai-reasoning-box mb-3">
-                <div class="d-flex align-items-center text-primary gap-2 mb-2">
-                    <i class="bi bi-stack"></i>
-                    <strong>AI Selection Reasoning</strong>
-                </div>
-                <p class="mb-0 text-muted" style="font-size:.9rem">{{ $examSet->ai_reasoning }}</p>
-            </div>
-            @endif
 
             {{-- Generated Questions --}}
             <div class="card">

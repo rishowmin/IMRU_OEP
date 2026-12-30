@@ -2,9 +2,12 @@
 
 namespace App\Services;
 
-use App\Models\Academic\AcaExamSet;
+use App\Models\Academic\AcaAiExamSet;
 use App\Services\AiQuestionGeneratorService;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Builds an exam set by asking the LLM to WRITE new questions.
@@ -24,7 +27,16 @@ class AiExamGeneratorService
         $this->model = config('services.groq.model', 'openai/gpt-oss-120b');
     }
 
-    public function generate(array $config): AcaExamSet
+    public function generateExamCode(): string
+    {
+        do {
+            $code = 'AI-' . strtoupper(Str::random(6));
+        } while (AcaAiExamSet::withoutGlobalScopes()->where('exam_code', $code)->exists());
+
+        return $code;
+    }
+
+    public function generate(array $config): AcaAiExamSet
     {
         $diffTargets = $this->calculateTargetCounts(
             $config['total_questions'],
@@ -50,7 +62,22 @@ class AiExamGeneratorService
             $this->auditFields()
         );
 
-        return $this->persistExamSet($config, $created, $qtTargets, $bloomTargets);
+        // return $this->persistExamSet($config, $created, $qtTargets, $bloomTargets);
+
+        return DB::transaction(function () use ($config, $created, $qtTargets, $bloomTargets) {
+            $examSet = $this->persistExamSet($config, $created, $qtTargets, $bloomTargets);
+
+            $ids = $created->map(function ($question) use ($examSet) {
+                $question->exam_set_id = $examSet->id;
+                $question->save();
+
+                return $question->id;
+            })->all();
+
+            $examSet->update(['question_ids' => $ids]);
+
+            return $examSet;
+        });
     }
 
     // -------------------------------------------------------------------------
@@ -158,7 +185,7 @@ class AiExamGeneratorService
         ];
     }
 
-    private function persistExamSet(array $config, Collection $created, array $qtTargets, array $bloomTargets = []): AcaExamSet
+    private function persistExamSet(array $config, Collection $created, array $qtTargets, array $bloomTargets = []): AcaAiExamSet
     {
         $idsFor = fn (string $level) => $created->where('difficulty_level', $level)->pluck('id')->values()->all();
 
@@ -166,8 +193,9 @@ class AiExamGeneratorService
         $medium = $idsFor('medium');
         $hard   = $idsFor('hard');
 
-        return AcaExamSet::create(array_merge($this->auditFields(), [
-            'title'            => $config['title'],
+        return $this->createWithUniqueCode(array_merge($this->auditFields(), [
+            'exam_title'       => $config['exam_title'],
+            'exam_code'        => $config['exam_code'] ?? $this->generateExamCode(),
             'topic'            => $config['topic'],
             'question_type'    => $config['question_type'],
             'total_questions'  => $created->count(),
@@ -198,5 +226,25 @@ class AiExamGeneratorService
             'syllabus_files'   => $config['syllabus_file_metadata'] ?? null,
             'status'           => 'draft',
         ]));
+    }
+
+    private function createWithUniqueCode(array $attributes): AcaAiExamSet
+    {
+        $maxAttempts = 5;
+
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                return AcaAiExamSet::create($attributes);
+            } catch (QueryException $e) {
+                // 1062 = MySQL "Duplicate entry"
+                $isDuplicate = ($e->errorInfo[1] ?? null) === 1062;
+
+                if (!$isDuplicate || $attempt >= $maxAttempts) {
+                    throw $e;
+                }
+
+                $attributes['exam_code'] = $this->generateExamCode();
+            }
+        }
     }
 }

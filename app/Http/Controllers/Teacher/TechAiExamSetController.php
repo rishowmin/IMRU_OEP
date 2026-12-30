@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Teacher;
 use App\Http\Controllers\Controller;
 use App\Models\Academic\AcaCourse;
 use App\Models\Academic\AcaExam;
-use App\Models\Academic\AcaExamSet;
+use App\Models\Academic\AcaAiExamSet;
 use App\Models\Academic\AcaQuestion;
 use App\Models\Academic\AcaQuestionLibrary;
 use App\Services\AiExamGeneratorService;
@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-class TechExamSetController extends Controller
+class TechAiExamSetController extends Controller
 {
     public function __construct(
         private AiExamGeneratorService $aiService,
@@ -29,7 +29,7 @@ class TechExamSetController extends Controller
     {
         $serialNo = 1;
         $teacherId = auth()->id();
-        $examSets = AcaExamSet::with('publishedExam.course')
+        $examSets = AcaAiExamSet::with('publishedExam.course')
             ->where(function ($query) use ($teacherId) {
                 $query->where('aca_created_by', $teacherId)
                     ->orWhereHas('publishedExam.course', function ($courseQuery) use ($teacherId) {
@@ -182,7 +182,7 @@ class TechExamSetController extends Controller
     // Show — view generated exam set details
     // -------------------------------------------------------------------------
 
-    public function show(AcaExamSet $examSet)
+    public function show(AcaAiExamSet $examSet)
     {
         $questions  = $examSet->getQuestionsInOrder();
         $courseList = AcaCourse::where('teacher_id', auth()->id())
@@ -197,7 +197,7 @@ class TechExamSetController extends Controller
     // Activate / Deactivate status toggle
     // -------------------------------------------------------------------------
 
-    public function updateStatus(Request $request, AcaExamSet $examSet)
+    public function updateStatus(Request $request, AcaAiExamSet $examSet)
     {
         $request->validate(['status' => 'required|in:draft,active,archived']);
         $examSet->update(['status' => $request->status]);
@@ -209,7 +209,7 @@ class TechExamSetController extends Controller
     // Update Question Marks
     // -------------------------------------------------------------------------
 
-    public function updateMarks(Request $request, AcaExamSet $examSet)
+    public function updateMarks(Request $request, AcaAiExamSet $examSet)
     {
         $request->validate([
             'marks'   => ['required', 'array'],
@@ -251,7 +251,7 @@ class TechExamSetController extends Controller
     // Publish to aca_exams & aca_questions
     // -------------------------------------------------------------------------
 
-    public function publishToExam(Request $request, AcaExamSet $examSet)
+    public function publishToExam(Request $request, AcaAiExamSet $examSet)
     {
         $request->validate([
             'course_id'  => ['required', 'integer', 'exists:aca_courses,id'],
@@ -390,7 +390,7 @@ class TechExamSetController extends Controller
     // Destroy
     // -------------------------------------------------------------------------
 
-    public function destroy(AcaExamSet $examSet)
+    public function destroy(AcaAiExamSet $examSet)
     {
         if (!$examSet->published_exam_id) {
             AcaQuestionLibrary::whereIn('id', $examSet->question_ids ?? [])

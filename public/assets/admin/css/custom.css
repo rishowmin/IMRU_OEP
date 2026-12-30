@@ -677,9 +677,6 @@ div.dt-container div.dt-layout-row div.dt-layout-cell.dt-layout-end {
 
 .ai-reasoning-box {
     background: linear-gradient(135deg, #f0f4ff, #f8f0ff);
-    border: 1px solid #c7d2fe;
-    border-radius: 10px;
-    padding: 16px;
 }
 
 .publish-card {

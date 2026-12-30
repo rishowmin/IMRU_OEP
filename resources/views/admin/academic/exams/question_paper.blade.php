@@ -108,7 +108,7 @@
             <div class="card border shadow-sm mb-3 overflow-hidden">
                 <div class="card-body bg-theme-gradient">
                     <div>
-                        <h5 class="text-light fw-bold mb-1 text-truncate"><span>{{ $exam->exam_title }}</span></h5>
+                        <h5 class="text-light fw-bold mb-1 text-truncate" title="{{ $exam->exam_title }}"><span>{{ $exam->exam_title }}</span></h5>
 
                         <div class="d-flex align-items-center gap-2 mb-2">
                             <span class="badge bg-theme font-monospace">{{ $exam->exam_code ?? 'N/A' }}</span>
@@ -135,26 +135,26 @@
                 <ul class="list-group list-group-flush small">
                     <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
                         <span class="text-body-secondary w-50"><i class="bi bi-book me-2"></i>Course</span>
-                        <span class="fw-semibold text-end text-truncate">{{ $exam->course?->course_title ?? 'N/A' }}</span>
+                        <span class="fw-semibold text-end text-truncate" title="{{ $exam->course?->course_title }}">{{ $exam->course?->course_title ?? 'N/A' }}</span>
                     </li>
                     <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
-                        <span class="text-body-secondary"><i class="bi bi-book me-2"></i>Course Code</span>
+                        <span class="text-body-secondary w-50"><i class="bi bi-journal-medical me-2"></i>Course Code</span>
                         <span class="fw-semibold text-end">{{ $exam->course?->course_code ?? 'N/A' }}</span>
                     </li>
                     <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
-                        <span class="text-body-secondary"><i class="bi bi-calendar2-event me-2"></i>Date</span>
+                        <span class="text-body-secondary w-50"><i class="bi bi-calendar2-event me-2"></i>Date</span>
                         <span class="fw-semibold">{{ $exam->exam_date?->format('d M Y') ?? 'N/A' }}</span>
                     </li>
                     <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
-                        <span class="text-body-secondary"><i class="bi bi-clock me-2"></i>Start time</span>
+                        <span class="text-body-secondary w-50"><i class="bi bi-clock me-2"></i>Start time</span>
                         <span class="fw-semibold">{{ $exam->start_time?->format('h:i A') ?? 'N/A' }}</span>
                     </li>
                     <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
-                        <span class="text-body-secondary"><i class="bi bi-stopwatch me-2"></i>Duration</span>
+                        <span class="text-body-secondary w-50"><i class="bi bi-stopwatch me-2"></i>Duration</span>
                         <span class="fw-semibold">{{ $durationText }}</span>
                     </li>
                     <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
-                        <span class="text-body-secondary"><i class="bi bi-award me-2"></i>Total marks</span>
+                        <span class="text-body-secondary w-50"><i class="bi bi-award me-2"></i>Total Marks</span>
                         <span class="fw-semibold">{{ $exam->total_marks ?? 'N/A' }}</span>
                     </li>
                 </ul>

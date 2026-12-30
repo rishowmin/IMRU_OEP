@@ -131,10 +131,21 @@
 
         {{-- Start Exams by AI Nav --}}
         <li class="nav-item">
-            <a class="nav-link {{ request()->routeIs('admin.academic.aiExamSets*') ? '' : 'collapsed' }}" href="{{ route('admin.academic.aiExamSets.index') }}">
-                <i class="bi bi-stars"></i>
-                <span>Exams By AI</span>
+            <a class="nav-link {{ request()->routeIs('admin.academic.aiExamSets*', 'admin.academic.aiQuestions*') ? '' : 'collapsed' }}" data-bs-target="#ai-exams-nav" data-bs-toggle="collapse" href="#">
+                <i class="bi bi-stars"></i><span>AI Exams</span><i class="bi bi-chevron-down ms-auto"></i>
             </a>
+            <ul id="ai-exams-nav" class="nav-content collapse {{ request()->routeIs('admin.academic.aiExamSets*', 'admin.academic.aiQuestions*') ? 'show' : '' }}" data-bs-parent="#sidebar-nav">
+                <li>
+                    <a class="{{ request()->routeIs('admin.academic.aiExamSets.index') ? 'active' : '' }}" href="{{ route('admin.academic.aiExamSets.index') }}">
+                        <i class="bi bi-circle"></i><span>AI Exam Sets</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="{{ request()->routeIs('admin.academic.aiQuestions.index') ? 'active' : '' }}" href="{{ route('admin.academic.aiQuestions.index') }}">
+                        <i class="bi bi-circle"></i><span>AI Questions</span>
+                    </a>
+                </li>
+            </ul>
         </li>
         {{-- End Exams by AI Nav --}}
 

@@ -73,7 +73,10 @@
 
                                     <tr>
                                         <th class="text-start">{{ $serialNo++ }}</th>
-                                        <td>{{ $set->title }}</td>
+                                        <td>
+                                            <div>{{ $set->exam_title }}</div>
+                                            <small class="text-muted">{{ $set->exam_code }}</small>
+                                        </td>
                                         <td>{{ $set->topic }}</td>
                                         <td>{{ $set->total_questions }}</td>
                                         <td>

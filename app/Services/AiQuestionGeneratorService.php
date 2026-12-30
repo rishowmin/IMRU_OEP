@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\Academic\AcaQuestionLibrary;
+use App\Models\Academic\AcaAiQuestion;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -42,7 +42,7 @@ class AiQuestionGeneratorService
      * @param  array       $specs  List of ['question_type' => 'mcq_4', 'difficulty_level' => 'easy']
      * @param  string|null $notes  Optional teacher instructions (context only)
      * @param  array       $audit  ['created_by' => ..., 'aca_created_by' => ...]
-     * @return Collection<int, AcaQuestionLibrary>
+     * @return Collection<int, AcaAiQuestion>
      */
     public function generate(string $topic, array $specs, ?string $notes = null, array $audit = []): Collection
     {
@@ -107,19 +107,34 @@ class AiQuestionGeneratorService
         ]);
 
         // All-or-nothing insert
-        return DB::transaction(function () use ($accepted, $topic, $audit) {
-            return collect($accepted)->map(function ($item) use ($topic, $audit) {
-                $type = $item['spec']['question_type'];
+        // return DB::transaction(function () use ($accepted, $topic, $audit) {
+        //     return collect($accepted)->map(function ($item) use ($topic, $audit) {
+        //         $type = $item['spec']['question_type'];
 
-                return AcaQuestionLibrary::create(array_merge($item['data'], $audit, [
-                    'topic'            => $topic,
-                    'question_type'    => $type,
-                    'difficulty_level' => $item['spec']['difficulty_level'],
-                    'marks'            => self::DEFAULT_MARKS[$type] ?? 1,
-                    'is_active'        => false,   // becomes active when the exam set is published
-                    'source'           => 'ai',
-                ]));
-            });
+        //         return AcaAiQuestion::create(array_merge($item['data'], $audit, [
+        //             'topic'            => $topic,
+        //             'question_type'    => $type,
+        //             'difficulty_level' => $item['spec']['difficulty_level'],
+        //             'marks'            => self::DEFAULT_MARKS[$type] ?? 1,
+        //             'is_active'        => false,   // becomes active when the exam set is published
+        //             'source'           => 'ai',
+        //         ]));
+        //     });
+        // });
+
+        // Not saved yet: AiExamGeneratorService saves them once the exam set exists
+        return collect($accepted)->values()->map(function ($item, $index) use ($topic, $audit) {
+            $type = $item['spec']['question_type'];
+
+            return new AcaAiQuestion(array_merge($item['data'], $audit, [
+                'topic'            => $topic,
+                'question_type'    => $type,
+                'difficulty_level' => $item['spec']['difficulty_level'],
+                'evaluation_type'  => in_array($type, ['mcq_4', 'mcq_2'], true) ? 'automatic' : 'manual',
+                'marks'            => self::DEFAULT_MARKS[$type] ?? 1,
+                'question_order'   => $index + 1,
+                'is_active'        => false,
+            ]));
         });
     }
 
@@ -370,7 +385,7 @@ PROMPT;
     /** @return array<string, true> */
     private function existingFingerprints(string $topic): array
     {
-        return AcaQuestionLibrary::where('topic', $topic)
+        return AcaAiQuestion::where('topic', $topic)
             ->pluck('question_text')
             ->mapWithKeys(fn ($text) => [$this->fingerprint((string) $text) => true])
             ->all();

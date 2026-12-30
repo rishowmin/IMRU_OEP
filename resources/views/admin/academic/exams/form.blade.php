@@ -157,7 +157,6 @@
                     <div class="card-header d-flex align-items-center justify-content-between">
                         <h6 class="card-title p-0 m-0">
                             <i class="bi bi-journal-text me-1"></i>
-                            {{-- {{ isset($exam) ? 'Edit' : 'Create' }} @yield('title2') Form --}}
                             Exam Details
                         </h6>
                     </div>

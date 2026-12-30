@@ -2,18 +2,20 @@
 
 namespace App\Models\Academic;
 
+use App\Models\Academic\AcaAiQuestion;
 use App\Models\Academic\AcaQuestionLibrary;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class AcaExamSet extends Model
+class AcaAiExamSet extends Model
 {
     use SoftDeletes;
 
-    protected $table = 'aca_exam_sets';
+    protected $table = 'aca_ai_exam_sets';
 
     protected $fillable = [
-        'title',
+        'exam_title',
+        'exam_code',
         'topic',
         'question_type',
         'total_questions',
@@ -57,11 +59,21 @@ class AcaExamSet extends Model
     // Accessors
     // -------------------------------------------------------------------------
 
+    public function aiQuestions()
+    {
+        return $this->hasMany(AcaAiQuestion::class, 'exam_set_id');
+    }
+
     public function getQuestions()
     {
-        return AcaQuestionLibrary::whereIn('id', $this->question_ids)
-            ->get()
-            ->keyBy('id');
+        $ids = $this->question_ids ?? [];
+
+        // Exam sets created before the new table still use the question library
+        $query = $this->aiQuestions()->withTrashed()->exists()
+            ? $this->aiQuestions()
+            : AcaQuestionLibrary::query();
+
+        return $query->whereIn('id', $ids)->get()->keyBy('id');
     }
 
     public function getQuestionsInOrder(): \Illuminate\Support\Collection

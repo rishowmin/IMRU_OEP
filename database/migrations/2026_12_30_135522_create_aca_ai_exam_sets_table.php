@@ -6,13 +6,19 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    public function up(): void
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
     {
-        Schema::create('aca_exam_sets', function (Blueprint $table) {
+        Schema::create('aca_ai_exam_sets', function (Blueprint $table) {
             $table->id();
-            $table->string('title');
+            $table->string('exam_title');
+            $table->string('exam_code')->unique();
             $table->string('topic')->default('General');
-            $table->string('question_type')->default('All')->comment('e.g. all, objective, subjective, mcq_4, mcq_2, short_question, long_question');
+            $table->string('question_type')->default('All')->comment('e.g. all, objective, subjective, structured, mcq_4, mcq_2, short_question, long_question');
             $table->unsignedInteger('total_questions');
 
             // Questionon Type Count
@@ -63,8 +69,13 @@ return new class extends Migration
         });
     }
 
-    public function down(): void
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
     {
-        Schema::dropIfExists('aca_exam_sets');
+        Schema::dropIfExists('aca_ai_exam_sets');
     }
 };

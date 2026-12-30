@@ -1,12 +1,13 @@
 <?php
 
+use App\Http\Controllers\Academic\AcaAiQuestionController;
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\Admin\Academic\AcaAiExamSetController;
 use App\Http\Controllers\Admin\Academic\AcaCourseController;
 use App\Http\Controllers\Admin\Academic\AcaEnrollmentController;
 use App\Http\Controllers\Admin\Academic\AcaExamAttemptController;
 use App\Http\Controllers\Admin\Academic\AcaExamController;
 use App\Http\Controllers\Admin\Academic\AcaExamRuleController;
-use App\Http\Controllers\Admin\Academic\AcaExamSetController;
 use App\Http\Controllers\Admin\Academic\AcaPerformanceController;
 use App\Http\Controllers\Admin\Academic\AcaProctoringController;
 use App\Http\Controllers\Admin\Academic\AcaQuestionController;
@@ -23,12 +24,13 @@ use App\Http\Controllers\Student\StudMyExamController;
 use App\Http\Controllers\Student\StudMyResultController;
 use App\Http\Controllers\Student\StudProctoringController;
 use App\Http\Controllers\Student\StudProfileController;
+use App\Http\Controllers\Teacher\TechAiExamSetController;
+use App\Http\Controllers\Teacher\TechAiQuestionController;
 use App\Http\Controllers\Teacher\TechCourseController;
 use App\Http\Controllers\Teacher\TechDashboardController;
 use App\Http\Controllers\Teacher\TechEnrollmentController;
 use App\Http\Controllers\Teacher\TechExamAttemptController;
 use App\Http\Controllers\Teacher\TechExamController;
-use App\Http\Controllers\Teacher\TechExamSetController;
 use App\Http\Controllers\Teacher\TechMiscController;
 use App\Http\Controllers\Teacher\TechPerformanceController;
 use App\Http\Controllers\Teacher\TechProctoringController;
@@ -217,7 +219,7 @@ Route::prefix('admin')->middleware('auth:admin')->group(function () {
         });
 
         // AI Exam Sets
-        Route::prefix('ai-exam-sets')->controller(AcaExamSetController::class)->group(function () {
+        Route::prefix('ai-exam-sets')->controller(AcaAiExamSetController::class)->group(function () {
             Route::get('/', 'index')->name('admin.academic.aiExamSets.index');
             Route::get('/create', 'create')->name('admin.academic.aiExamSets.create');
             Route::post('/store', 'store')->name('admin.academic.aiExamSets.store');
@@ -227,6 +229,12 @@ Route::prefix('admin')->middleware('auth:admin')->group(function () {
             Route::patch('/id={examSet}/status', 'updateStatus')->name('admin.academic.aiExamSets.status');
             Route::post('/id={examSet}/publish', 'publishToExam')->name('admin.academic.aiExamSets.publish');
             Route::post('/id={examSet}/update-marks', 'updateMarks')->name('admin.academic.aiExamSets.updateMarks');
+        });
+
+        // AI Questions
+        Route::prefix('ai-questions')->controller(AcaAiQuestionController::class)->group(function () {
+            Route::get('/', 'index')->name('admin.academic.aiQuestions.index');
+            Route::delete('/id={question}', 'destroy')->name('admin.academic.aiQuestions.destroy');
         });
 
         // Review Answer
@@ -363,7 +371,7 @@ Route::prefix('teacher')->middleware('auth:teacher')->group(function () {
     });
 
     // AI Exam Sets
-    Route::prefix('ai-exam-sets')->controller(TechExamSetController::class)->group(function () {
+    Route::prefix('ai-exam-sets')->controller(TechAiExamSetController::class)->group(function () {
         Route::get('/', 'index')->name('teacher.aiExamSets.index');
         Route::get('/create', 'create')->name('teacher.aiExamSets.create');
         Route::post('/store', 'store')->name('teacher.aiExamSets.store');
@@ -373,6 +381,12 @@ Route::prefix('teacher')->middleware('auth:teacher')->group(function () {
         Route::patch('/id={examSet}/status', 'updateStatus')->name('teacher.aiExamSets.status');
         Route::post('/id={examSet}/publish', 'publishToExam')->name('teacher.aiExamSets.publish');
         Route::post('/id={examSet}/update-marks', 'updateMarks')->name('teacher.aiExamSets.updateMarks');
+    });
+
+    // AI Questions
+    Route::prefix('ai-questions')->controller(TechAiQuestionController::class)->group(function () {
+        Route::get('/', 'index')->name('teacher.aiQuestions.index');
+        Route::delete('/id={question}', 'destroy')->name('teacher.aiQuestions.destroy');
     });
 
     // Review Answer
