@@ -231,8 +231,6 @@
                 </div>
             </div>
 
-
-
         </div>
 
         {{-- Right Panel: Exam Questions --}}
@@ -312,12 +310,6 @@
 
                                     <div class="ms-auto d-flex gap-1">
                                         <div class="btn-group btn-group-sm" role="group" aria-label="Part actions">
-                                            <a href="javascript:void(0)" class="btn btn-sm btn-outline-warning bg-warning-light border-warning editQuestionBtn" data-id="{{ $question->id }}" data-exam_id="{{ $exam->id }}" data-question_type="{{ $question->question_type }}" data-question_text="{{ $question->question_text }}" data-difficulty_level="{{ $question->difficulty_level }}" data-bloom_level="{{ $question->bloom_level }}" data-marks="{{ $question->marks }}" data-evaluation_type="{{ $question->evaluation_type }}" data-option_a="{{ $question->option_a }}" data-option_b="{{ $question->option_b }}" data-option_c="{{ $question->option_c }}" data-option_d="{{ $question->option_d }}" data-correct_answer="{{ $question->correct_answer }}" data-question_order="{{ $question->question_order }}" data-question_figure="{{ $question->question_figure ? asset('assets/storage/question_figure/' . $question->question_figure) : '' }}" data-question_figure_name="{{ $question->question_figure }}" data-is_active="{{ $question->is_active ? 1 : 0 }}" data-parts-id="question-parts-{{ $question->id }}" data-parts="{{ $question->question_type === 'structured_question' ? json_encode($structuredParts->all(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) : '[]' }}" data-bs-toggle="modal" data-bs-target="#addCustomQuestionModal" title="Edit" aria-label="Edit question">
-                                                <i class="bi bi-pencil-square"></i>
-                                            </a>
-                                            <a href="javascript:void(0)" class="btn btn-sm btn-outline-danger bg-danger-light border-danger deleteBtn" data-id="{{ $question->id }}" data-exam="{{ $exam->id }}" data-bs-toggle="modal" data-bs-target="#delete_modal" title="Delete" aria-label="Delete question">
-                                                <i class="bi bi-trash"></i>
-                                            </a>
                                             <button type="button" class="btn btn-sm btn-outline-secondary question-up" title="Move up" aria-label="Move question up"><i class="bi bi-arrow-up"></i></button>
                                             <button type="button" class="btn btn-sm btn-outline-secondary question-down" title="Move down" aria-label="Move question down"><i class="bi bi-arrow-down"></i></button>
                                             <button type="button" class="btn btn-sm btn-outline-secondary bg-secondary-light border-secondary question-collapse" data-bs-toggle="collapse" data-bs-target="#question-body-{{ $question->id }}" aria-controls="question-body-{{ $question->id }}" aria-expanded="true" title="Collapse or expand" aria-label="Collapse or expand question">
@@ -333,6 +325,15 @@
 
                                         {{-- Meta rail --}}
                                         <div class="col-12 col-md-3 bg-body-tertiary position-relative p-3">
+                                            <div class="action-buttons text-center mb-3">
+                                                <a href="javascript:void(0)" class="btn btn-sm btn-outline-warning bg-warning-light border-warning editQuestionBtn" data-id="{{ $question->id }}" data-exam_id="{{ $exam->id }}" data-question_type="{{ $question->question_type }}" data-question_text="{{ $question->question_text }}" data-difficulty_level="{{ $question->difficulty_level }}" data-bloom_level="{{ $question->bloom_level }}" data-marks="{{ $question->marks }}" data-evaluation_type="{{ $question->evaluation_type }}" data-option_a="{{ $question->option_a }}" data-option_b="{{ $question->option_b }}" data-option_c="{{ $question->option_c }}" data-option_d="{{ $question->option_d }}" data-correct_answer="{{ $question->correct_answer }}" data-question_order="{{ $question->question_order }}" data-question_figure="{{ $question->question_figure ? asset('assets/storage/question_figure/' . $question->question_figure) : '' }}" data-question_figure_name="{{ $question->question_figure }}" data-is_active="{{ $question->is_active ? 1 : 0 }}" data-parts-id="question-parts-{{ $question->id }}" data-parts="{{ $question->question_type === 'structured_question' ? json_encode($structuredParts->all(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) : '[]' }}" data-bs-toggle="modal" data-bs-target="#addCustomQuestionModal" title="Edit" aria-label="Edit question">
+                                                    <i class="bi bi-pencil-square"></i>
+                                                </a>
+                                                <a href="javascript:void(0)" class="btn btn-sm btn-outline-danger bg-danger-light border-danger deleteBtn" data-id="{{ $question->id }}" data-exam="{{ $exam->id }}" data-bs-toggle="modal" data-bs-target="#delete_modal" title="Delete" aria-label="Delete question">
+                                                    <i class="bi bi-trash"></i>
+                                                </a>
+                                            </div>
+
                                             <div class="d-flex flex-row flex-md-column flex-wrap gap-2">
                                                 <div class="flex-fill small">
                                                     <div class="small text-uppercase text-body-secondary fw-bold">Type</div>
@@ -356,7 +357,7 @@
 
                                         {{-- Content --}}
                                         <div class="col-12 col-md-9 p-3">
-                                            <p class="fw-semibold fs-6 mb-0">{!! nl2br(e($question->question_text)) !!}</p>
+                                            <h6 class="fw-semibold mb-0">{!! nl2br(e($question->question_text)) !!}</h6>
 
                                             @if($question->question_figure)
                                             <div class="ratio ratio-16x9 w-75 mx-auto mt-3 border rounded bg-body-tertiary">

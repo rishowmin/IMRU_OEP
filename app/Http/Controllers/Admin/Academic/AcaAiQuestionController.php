@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Academic;
+namespace App\Http\Controllers\Admin\Academic;
 
 use App\Http\Controllers\Controller;
 use App\Models\Academic\AcaAiQuestion;
@@ -21,9 +21,9 @@ class AcaAiQuestionController extends Controller
         return view('admin.academic.aiQuestions.index', compact('serialNo', 'questionList'));
     }
 
-    public function destroy(AcaAiQuestion $question)
+    public function destroy(AcaAiQuestion $aiQuestion)
     {
-        $question->delete(); // Soft delete
+        $aiQuestion->delete(); // Soft delete
 
         return redirect()
             ->route('admin.academic.aiQuestions.index')

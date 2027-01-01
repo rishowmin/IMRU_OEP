@@ -1,5 +1,5 @@
 <div class="modal fade" id="enrollModal" tabindex="-1" aria-hidden="true" style="display: none;">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
 
             <form action="{{ route('admin.academic.enrollments.store') }}" method="POST">
@@ -17,16 +17,16 @@
 
                 <div class="modal-body">
 
-                    <div class="row g-3">
+                    <div class="row g-2">
 
-                        <div class="col-sm-6">
+                        <div class="col-sm-12">
                             {{-- Course ID --}}
-                            <div class="row align-items-baseline mb-2">
-                                <div class="col-sm-12">
-                                    <label for="course_id" class="form-label fw-bold">
-                                        <small>Course Title & Code</small>
+                            <div class="row align-items-baseline">
+                                    <label for="course_id" class="col-sm-3 col-form-label fw-bold">
+                                        <small>Course</small>
                                         <small class="text-danger">*</small>
                                     </label>
+                                <div class="col-sm-9">
                                     <div class="input-group">
                                         <select class="form-select @error('course_id') is-invalid @elseif(old('course_id')) is-valid @enderror" name="course_id" id="course_id">
                                             <option selected disabled>Select Course</option>
@@ -54,28 +54,9 @@
                                     </div>
                                 </div>
                             </div>
-
-                            {{-- Status --}}
-                            <div class="row align-items-baseline">
-                                <div class="col-sm-12">
-                                    <label for="is_active" class="form-label fw-bold"><small>Status</small></label>
-                                    <div class="input-group">
-                                        <div class="form-check form-switch">
-                                            <input type="hidden" name="is_active" value="0">
-                                            <input class="form-check-input" type="checkbox" id="is_active" name="is_active" value="1" {{ $isActive ? 'checked' : '' }} onchange="updateLabelText(this)">
-                                            <label class="form-check-label ms-2" for="is_active" id="isActiveLabel">
-                                                <span class="badge {{ $isActive ? 'bg-success' : 'bg-danger' }}">
-                                                    <i class="bi {{ $isActive ? 'bi-check-square' : 'bi-x-square' }} me-1"></i>
-                                                    {{ $isActive ? 'Active' : 'Inactive' }}
-                                                </span>
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
                         </div>
 
-                        <div class="col-sm-6">
+                        <div class="col-sm-12">
                             {{-- Student --}}
                             <div class="row align-items-baseline">
                                 <div class="col-sm-12">
@@ -101,7 +82,7 @@
                                                     placeholder="Search students by name or email…" autocomplete="off">
                                             </div>
 
-                                            <div class="student-list overflow-auto" style="max-height:137px;"
+                                            <div class="student-list overflow-auto" style="max-height:250px;"
                                                 data-students="{{ json_encode($students->map(fn($s) => [
                                                     'id'    => $s->id,
                                                     'name'  => $s->first_name . ' ' . $s->last_name,
@@ -130,13 +111,28 @@
 
                 </div>
 
-                <div class="modal-footer">
-                    <div class="d-flex align-items-center justify-content-center gap-2 w-100">
-                        <button type="button" class="btn btn-secondary btn-sm w-100" data-bs-dismiss="modal">
+                <div class="modal-footer align-items-center justify-content-between gap-2">
+                    <div class="status-bar">
+                        <div class="input-group">
+                            <div class="form-check form-switch">
+                                <input type="hidden" name="is_active" value="0">
+                                <input class="form-check-input" type="checkbox" id="is_active" name="is_active" value="1" {{ $isActive ? 'checked' : '' }} onchange="updateLabelText(this)">
+                                <label class="form-check-label ms-2" for="is_active" id="isActiveLabel">
+                                    <span class="badge {{ $isActive ? 'bg-success' : 'bg-danger' }}">
+                                        <i class="bi {{ $isActive ? 'bi-check-square' : 'bi-x-square' }} me-1"></i>
+                                        {{ $isActive ? 'Active' : 'Deactive' }}
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-center gap-2 m-0">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">
                             <i class="bi bi-x-circle"></i>
                             <span class="ms-1">Close</span>
                         </button>
-                        <button type="submit" class="btn btn-outline-success btn-sm w-100">
+                        <button type="submit" class="btn btn-outline-success btn-sm">
                             <i class="bi bi-person-plus"></i>
                             <span class="ms-1">Enroll</span>
                         </button>

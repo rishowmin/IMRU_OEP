@@ -129,6 +129,7 @@
                                                 <option value="All">All</option>
                                                 <option value="objective" {{ old('question_type') === 'objective' ? 'selected' : '' }}>Objective (4 & 2 Options)</option>
                                                 <option value="subjective" {{ old('question_type') === 'subjective' ? 'selected' : '' }}>Subjective (Short & Long)</option>
+                                                <option value="structured_question" {{ old('question_type') === 'structured_question' ? 'selected' : '' }}>Structured Question</option>
                                                 <option value="mcq_4" {{ old('question_type') === 'mcq_4' ? 'selected' : '' }}>MCQ (4 Options)</option>
                                                 <option value="mcq_2" {{ old('question_type') === 'mcq_2' ? 'selected' : '' }}>MCQ (2 Options)</option>
                                                 <option value="short_question" {{ old('question_type') === 'short_question' ? 'selected' : '' }}>Short Question</option>

@@ -4,7 +4,7 @@
         &copy; Copyright <strong><span>IMRU</span></strong>. All Rights Reserved
     </div>
     <div class="credits">
-        Developed by <a href="https://github.com/rishowmin" target="_blank">Muhammad Raisul Islam, IIT, JU</a>
+        Developed by <a href="https://iamraisulislam.com/" target="_blank">Muhammad Raisul Islam, IIT, JU</a>
     </div>
 </footer>
 <!-- ======= End Footer ======= -->

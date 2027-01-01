@@ -1,8 +1,8 @@
 <?php
 
-use App\Http\Controllers\Academic\AcaAiQuestionController;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Admin\Academic\AcaAiExamSetController;
+use App\Http\Controllers\Admin\Academic\AcaAiQuestionController;
 use App\Http\Controllers\Admin\Academic\AcaCourseController;
 use App\Http\Controllers\Admin\Academic\AcaEnrollmentController;
 use App\Http\Controllers\Admin\Academic\AcaExamAttemptController;
@@ -226,6 +226,8 @@ Route::prefix('admin')->middleware('auth:admin')->group(function () {
             Route::get('/show/id={examSet}', 'show')->name('admin.academic.aiExamSets.show');
             Route::delete('/id={examSet}', 'destroy')->name('admin.academic.aiExamSets.destroy');
 
+            Route::put('/question-paper/id={examSet}/question/update/id={aiQuestion}', 'updateAiQuestion')->name('admin.academic.aiExamSets.aiQuestion.update');
+
             Route::patch('/id={examSet}/status', 'updateStatus')->name('admin.academic.aiExamSets.status');
             Route::post('/id={examSet}/publish', 'publishToExam')->name('admin.academic.aiExamSets.publish');
             Route::post('/id={examSet}/update-marks', 'updateMarks')->name('admin.academic.aiExamSets.updateMarks');
@@ -234,7 +236,7 @@ Route::prefix('admin')->middleware('auth:admin')->group(function () {
         // AI Questions
         Route::prefix('ai-questions')->controller(AcaAiQuestionController::class)->group(function () {
             Route::get('/', 'index')->name('admin.academic.aiQuestions.index');
-            Route::delete('/id={question}', 'destroy')->name('admin.academic.aiQuestions.destroy');
+            Route::delete('/id={aiQuestion}', 'destroy')->name('admin.academic.aiQuestions.destroy');
         });
 
         // Review Answer

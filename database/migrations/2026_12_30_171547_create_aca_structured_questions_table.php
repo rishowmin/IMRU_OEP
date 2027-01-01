@@ -17,6 +17,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('question_id')->nullable()->constrained('aca_questions')->cascadeOnDelete();
             $table->foreignId('question_library_id')->nullable()->constrained('aca_question_libraries')->cascadeOnDelete();
+            $table->foreignId('ai_question_id')->nullable()->constrained('aca_ai_questions')->cascadeOnDelete();
             $table->string('difficulty_level')->default('medium')->comment('Easy, Medium, Hard');
             $table->string('bloom_level')->default('understand')->comment('Remember, Understand, Apply, Analyze, Evaluate, Create');
             $table->unsignedDecimal('marks', 5, 2)->default(1.00);

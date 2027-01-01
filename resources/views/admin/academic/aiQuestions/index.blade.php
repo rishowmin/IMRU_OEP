@@ -340,9 +340,9 @@
 {{-- Delete Modal Script --}}
 <script>
     $(document).on("click", ".deleteBtn", function() {
-        let question = $(this).data("id");
-        let deleteRoute = "{{ route('admin.academic.aiQuestions.destroy', ['question' => ':id']) }}";
-        $("#deleteForm").attr("action", deleteRoute.replace(':id', question));
+        let aiQuestion = $(this).data("id");
+        let deleteRoute = "{{ route('admin.academic.aiQuestions.destroy', ['aiQuestion' => ':id']) }}";
+        $("#deleteForm").attr("action", deleteRoute.replace(':id', aiQuestion));
     });
 </script>
 

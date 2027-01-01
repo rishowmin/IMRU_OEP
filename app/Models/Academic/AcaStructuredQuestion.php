@@ -2,6 +2,7 @@
 
 namespace App\Models\Academic;
 
+use App\Models\Academic\AcaAiQuestion;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -15,6 +16,7 @@ class AcaStructuredQuestion extends Model
     protected $fillable = [
         'question_id',
         'question_library_id',
+        'ai_question_id',
         'question_text',
         'difficulty_level',
         'bloom_level',
@@ -43,5 +45,10 @@ class AcaStructuredQuestion extends Model
     public function questionLibrary()
     {
         return $this->belongsTo(AcaQuestionLibrary::class, 'question_library_id');
+    }
+
+    public function aiQuestion()
+    {
+        return $this->belongsTo(AcaAiQuestion::class, 'ai_question_id');
     }
 }
